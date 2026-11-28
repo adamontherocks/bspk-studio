@@ -1600,7 +1600,73 @@ function buildTurned(part, d, k) {
   const b = part.bbox;
   part.anchorLocal.set(b.max.x, (b.min.y + b.max.y) / 2, b.max.z);
 }
+// Mesh parts (d.mesh = { src }, 2026-11-27): a solid from CAD, an STL beside the project, for shapes the sketch tools can't draw yet (v3's
+// cushion case and its lugs: compound curves, built by tools/v3/model.py). Drawn as it is, picked, hidden and turned (d.place) like any
+// part; it has no sketch, so no dots. A hinged one (d.hinge = { pivot, axis, min, max, with: [ids] }) gets a Swing control that turns it
+// and the parts it carries (a lug and its spring bar).
+const MESH_CACHE = {};
+function meshGeo(src) {
+  let c = MESH_CACHE[src];
+  if (!c) {
+    c = MESH_CACHE[src] = { geo: null, failed: false };
+    fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(buf => { c.geo = parseSTL(buf); for (const d of S.drawn) if (d.mesh && d.mesh.src === src && parts[d.id]) parts[d.id].key = null; requestSolve(); })
+      .catch(e => { c.failed = true; console.warn('mesh part: could not load ' + src, e); });
+  }
+  return c.geo;
+}
+function parseSTL(buf) {
+  const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0, P = [];
+  if (n && 84 + n * 50 === buf.byteLength) {
+    for (let i = 0; i < n; i++) { const o = 84 + i * 50 + 12; for (let j = 0; j < 9; j++) P.push(dv.getFloat32(o + j * 4, true)); }
+  } else {
+    const t = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
+    let m; while ((m = re.exec(t))) P.push(+m[1], +m[2], +m[3]);
+  }
+  // smooth normals within 30° (a curved face reads round; a crease stays sharp), weighted by each triangle's area
+  const T = P.length / 9, FN = new Float32Array(T * 3), by = new Map(), key = i => `${Math.round(P[i] * 1e4)},${Math.round(P[i + 1] * 1e4)},${Math.round(P[i + 2] * 1e4)}`;
+  for (let t = 0; t < T; t++) {
+    const o = t * 9, ux = P[o + 3] - P[o], uy = P[o + 4] - P[o + 1], uz = P[o + 5] - P[o + 2], vx = P[o + 6] - P[o], vy = P[o + 7] - P[o + 1], vz = P[o + 8] - P[o + 2];
+    FN[t * 3] = uy * vz - uz * vy; FN[t * 3 + 1] = uz * vx - ux * vz; FN[t * 3 + 2] = ux * vy - uy * vx;
+    for (let j = 0; j < 3; j++) { const k = key(o + j * 3); let a = by.get(k); if (!a) by.set(k, a = []); a.push(t); }
+  }
+  const N = new Float32Array(P.length), cos = Math.cos(30 * Math.PI / 180);
+  for (let t = 0; t < T; t++) {
+    const fx = FN[t * 3], fy = FN[t * 3 + 1], fz = FN[t * 3 + 2], fl = Math.hypot(fx, fy, fz) || 1;
+    for (let j = 0; j < 3; j++) {
+      let sx = 0, sy = 0, sz = 0;
+      for (const u of by.get(key(t * 9 + j * 3))) {
+        const gx = FN[u * 3], gy = FN[u * 3 + 1], gz = FN[u * 3 + 2], gl = Math.hypot(gx, gy, gz) || 1;
+        if ((fx * gx + fy * gy + fz * gz) / (fl * gl) >= cos) { sx += gx; sy += gy; sz += gz; }
+      }
+      const l = Math.hypot(sx, sy, sz) || 1, o = t * 9 + j * 3;
+      N[o] = sx / l; N[o + 1] = sy / l; N[o + 2] = sz / l;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.computeBoundingBox();
+  return g;
+}
+function buildMeshPart(part, d) {
+  clearPart(part);
+  part.bbox = null;
+  const geo = meshGeo(d.mesh.src);
+  if (!geo) return;                                          // still loading (it rebuilds when it arrives) or missing
+  addMesh(part, geo.clone(), part.statics);
+  part.bbox = geo.boundingBox.clone();
+  const b = part.bbox;
+  part.anchorLocal.set(b.max.x, (b.min.y + b.max.y) / 2, b.max.z);
+}
+const okMesh = m => m && typeof m.src === 'string' && /^[\w./?=-]+\.stl(\?[\w=.-]*)?$/i.test(m.src) && !/\.\./.test(m.src);
+function swingPart(d, deg) {   // a hinged part and what it carries, turned deg about its hinge
+  const h = d.hinge;
+  for (const id of [d.id, ...(h.with || [])]) { const x = drawnOf(id); if (x) x.place = { pivot: h.pivot.slice(), axis: h.axis.slice(), deg }; }
+}
+
 function buildDrawn(part, d, k) {
+  if (d.mesh) return buildMeshPart(part, d);
   if (k && k.closed && k.points.length >= 3 && ((d.cuts && d.cuts.length) || d.resolved) && isFlat(d, k) && !d.turn && window.ClipperLib) return buildPlate(part, d, k);
   clearPart(part);
   part.bbox = null;
@@ -2493,15 +2559,17 @@ function syncDrawn() {
   for (const d of S.drawn) {
     if (!parts[d.id]) {
       makePart({ id: d.id, name: d.name, group: 'drawn', kind: 'drawn', level: 0,
-        role: d.turn ? 'A turned part: its sketch is half its profile, turned about a line (the axis). Select it and its dots appear: drag them to change its diameters and lengths. Not checked for clashes yet.'
+        role: d.mesh ? 'A solid from CAD (an STL built by its generator script): curved shapes the sketch tools can\u2019t draw yet. It has no dots; change it by conversation. Not checked for clashes here (its generator checks them).'
+          : d.turn ? 'A turned part: its sketch is half its profile, turned about a line (the axis). Select it and its dots appear: drag them to change its diameters and lengths. Not checked for clashes yet.'
           : 'A part you drew: its outline is a sketch, pushed out to a thickness. Select it and its dots appear: drag them to reshape it. Not checked for clashes yet.' });
       addLabel(d.id);
       addRow(d.id);
+      if ((PROJECT.startHidden || []).includes(d.id)) { parts[d.id].visible = false; const cb = parts[d.id].row.querySelector('input'); if (cb) cb.checked = false; }   // an alternate part (v3's dial plate) starts hidden
       rebuilt = true;
     }
     const p = parts[d.id], k = sketchOf(d);
     const cutKey = (d.cuts || []).map(c => [c, c.axis && S.pos[c.axis], c.kind === 'pocket' && (S.sketches.find(x => x.id === c.sketch) || {}).points]);
-    const key = JSON.stringify([k && k.points, k && k.plane, k && k.closed, d.thickness, d.grow, d.back, d.edges, cutKey, d.twist, d.twistAt, d.place, d.mill, d.minWall, d.cutter, d.resolved ? d.resolved.at + '|' + d.resolved.key : '', d.turn, d.worm, d.flutes, d.chamfer]);
+    const key = JSON.stringify([k && k.points, k && k.plane, k && k.closed, d.thickness, d.grow, d.back, d.edges, cutKey, d.twist, d.twistAt, d.place, d.mill, d.minWall, d.cutter, d.resolved ? d.resolved.at + '|' + d.resolved.key : '', d.turn, d.worm, d.flutes, d.chamfer, d.mesh && d.mesh.src]);
     if (p.key !== key) { buildDrawn(p, d, k); applyPlace(p, d); p.key = key; rebuilt = true; }
     // a clear part (d.glass: a crystal, 2026-11-26): drawn see-through, faintly blue, so what's under it shows
     if (d.glass === true) for (const m of p.mats) { m.userData.baseOpacity = 0.16; m.userData.baseColor = 0xcfe6fa; }
@@ -2883,6 +2951,7 @@ const dirText = w => (w < 0 ? 'clockwise' : 'counter-clockwise');
 
 function rateLine(id) {
   if (parts[id].kind === 'plate') return `Ø ${f1(S.movementD * scale)} mm · fixed`;
+  if (parts[id].kind === 'drawn' && drawnOf(id).mesh) return `solid from CAD${drawnOf(id).hinge ? ' · hinged' : ''} · checked by its generator`;
   if (parts[id].kind === 'drawn') { const d = drawnOf(id); return `${f2(d.thickness * scale)} mm thick` + (window.Mech && PROJECT.mechanisms ? (Mech.checksDrawn ? ' · checked' : ' · checks not run since the last edit') : ' · not checked for clashes'); }
   const w = D.omega[arborOf(id)];
   if (!w) return 'doesn’t turn: nothing drives it';
@@ -2893,6 +2962,7 @@ function teethLine(id) {
   const p = parts[id];
   if (p.kind === 'arbor') return ARBOR[id].gears.map(g => (g.plain ? `${GEAR_DEFS[g.id].label.toLowerCase()} Ø ${f1(2 * D.gears[g.id].rp * scale)} mm` : `${GEAR_DEFS[g.id].label.toLowerCase()} ${g.z}`)).join(' · ');
   if (p.kind === 'hand') return `on ${ARBOR[HAND[id].arbor].name.toLowerCase()} axis · ${HAND[id].shape === 'disc' ? `Ø ${f2(2 * S.hands[id].length * scale)}` : f2(S.hands[id].length * scale)} mm`;
+  if (p.kind === 'drawn' && drawnOf(id).mesh) return drawnOf(id).hinge ? 'solid from CAD · hinged' : 'solid from CAD';
   if (p.kind === 'drawn') { const d = drawnOf(id), k = sketchOf(d), nc = (d.cuts || []).length; return k ? `outline: ${k.name} · ${k.points.length} dots${k.closed ? '' : ' · open, so no body'}${nc ? ` · ${nc} hole${nc > 1 ? 's and pockets' : ''}` : ''}` : 'its sketch is gone'; }
   return 'plain plate';
 }
@@ -3052,7 +3122,7 @@ window.addEventListener('keydown', e => {
 const HINTS = {
   select: 'hover to identify · click to select (its label shows, with a padlock to lock or unlock it) · drag an arrow on the selected part to move it along X, Y or Z · double-click to zoom · drag empty space to orbit · right-drag pan · scroll zoom',
   pin: 'MARKUP · click a part to pin a note on that spot · press and drag on a part to circle an area · click a mark to open its note · drag empty space to orbit · M or Esc to stop',
-  trace: 'TRACE · click the corners of an area on any surface (sloped faces too) · click the first corner, double-click or press Enter to close it · Backspace takes the last corner back · drag to orbit · Esc cancels · T to stop',
+  trace: 'TRACE · click the corners of an area on any surface (sloped faces too) · after the first corner, clicks off the part land on the plane of that first face (squared to a side, an end or the top), so you can draw past its edge · click the first corner, double-click or press Enter to close it · Backspace takes the last corner back · drag to orbit · Esc cancels · T to stop',
 };
 function setTool(t) {
   if (t === tool) return;
@@ -3346,10 +3416,23 @@ function traceClose() {
   syncPins(); renderPins();
   openNote(id, true);
 }
+// Past a part's edge (2026-11-27, Adam: "i tried to trace to help you see the more correct lug profile and couldnt get trace to let me
+// sketch them out"): once a trace has its first corner, a click that lands on nothing, on the bench or on another part drops its corner
+// on the plane of that first corner (the face it started on, squared to the nearest axis), so an outline can run off the part into the
+// air: a lug that isn't there yet.
+function traceHitAt(cx, cy) {
+  const h = hitAt(cx, cy);
+  if (!traceCur || !traceCur.pts.length || (h && h.part === traceCur.part)) return h;
+  const n0 = traceCur.ns[0], ax = [Math.abs(n0.x), Math.abs(n0.y), Math.abs(n0.z)], i = ax.indexOf(Math.max(...ax));
+  const n = new THREE.Vector3(i === 0 ? Math.sign(n0.x) : 0, i === 1 ? Math.sign(n0.y) : 0, i === 2 ? Math.sign(n0.z) : 0);   // squared to the nearest axis: a side, an end or the top
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, traceCur.pts[0]), p = new THREE.Vector3();
+  if (!raycaster.ray.intersectPlane(pl, p)) return null;            // (hitAt aimed the ray; a plane seen edge-on takes no corner)
+  return { part: traceCur.part, point: p, normal: n, offPart: true };
+}
 canvas.addEventListener('pointerdown', e => { if (tool === 'trace' && e.button === 0 && !gizmo.axis) traceDown = [e.clientX, e.clientY]; }, { capture: true });
 window.addEventListener('pointermove', e => {
   if (tool !== 'trace' || !traceCur) return;
-  const h = e.target === canvas ? hitAt(e.clientX, e.clientY) : null;
+  const h = e.target === canvas ? traceHitAt(e.clientX, e.clientY) : null;
   traceHover = h ? h.point.clone().addScaledVector(h.normal, 0.03 * scale) : null;
   tracePreview();
 });
@@ -3358,7 +3441,7 @@ window.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - traceDown[0], e.clientY - traceDown[1]) > 5;
   traceDown = null;
   if (moved || e.target !== canvas) return;                       // (a drag orbits, as everywhere)
-  const h = hitAt(e.clientX, e.clientY);
+  const h = traceHitAt(e.clientX, e.clientY);
   if (!h) return;
   if (noteFor) closeNote(true);
   if (traceCur && traceCur.pts.length >= 3) {                    // back on the first corner: close it
@@ -3932,6 +4015,20 @@ function renderSelected() {
     xyControls(el, h.arbor, `${h.name} (${ARBOR[h.arbor].name} axis)`);
     el.appendChild(subHead('Size'));
     for (const c of handControls(p.id)) el.appendChild(c);
+  } else if (p.kind === 'drawn' && drawnOf(p.id).mesh) {
+    const d = drawnOf(p.id), b = p.bbox, sz = b ? b.getSize(new THREE.Vector3()) : null;
+    const info = document.createElement('dl');
+    info.innerHTML = row('Shape', 'a solid from CAD') + row('File', esc(d.mesh.src.split('?')[0]))
+      + row('Size', sz ? `${f2(sz.x * sc)} × ${f2(sz.y * sc)} × ${f2(sz.z * sc)} mm` : (MESH_CACHE[d.mesh.src] && MESH_CACHE[d.mesh.src].failed ? 'didn\u2019t load' : 'loading\u2026'))
+      + row('Clashes', 'checked by its generator');
+    el.appendChild(info);
+    el.appendChild(para('pin', 'Curved surfaces the sketch tools can\u2019t draw yet. It has no dots: change it by conversation, and its script rebuilds it.'));
+    if (d.hinge) {
+      el.appendChild(subHead('Hinge'));
+      el.appendChild(control({ label: 'Swing (down +)', unit: '°', min: d.hinge.min, max: d.hinge.max, step: 0.5, value: d.place ? d.place.deg : 0,
+        onInput: v => { beginEdit(); swingPart(d, v); requestSolve(); },
+        onCommit: (v0, v1) => commit({ key: `sw:${p.id}`, from: v0, to: v1, adapt: false, make: (x, y) => `${nameOf(p.id)} swung ${f1(x)}° → ${f1(y)}°` }) }));
+    }
   } else if (p.kind === 'drawn') {
     const d = drawnOf(p.id), k = sketchOf(d), ax = k ? k.plane.axis : 'z', n = PLANE_N[ax];
     const info = document.createElement('dl');
@@ -4428,7 +4525,11 @@ function renderChecks() {
       (Mech.checksDrawn ? `Last run ${when}, on the shapes as they are now.` : Mech.stale ? `<b>The results below are from before your last edits</b> (run ${when}).` : 'Not run yet on this scene.') +
       `<div class="row" style="margin-top:6px"><button id="runChecks">${Mech.checksDrawn ? 'Run checks again' : 'Run checks'}</button></div>`]);
     if (Mech.checksDrawn || Mech.stale) items.push(...Mech.report());
-  } else if (S.drawn.length) items.push(['info', `<b>Drawn parts not checked for clashes yet</b>: ${S.drawn.map(d => esc(nameOf(d.id))).join(', ')}`]);
+  } else if (S.drawn.some(d => !d.mesh)) items.push(['info', `<b>Drawn parts not checked for clashes yet</b>: ${S.drawn.filter(d => !d.mesh).map(d => esc(nameOf(d.id))).join(', ')}`]);
+  if (Array.isArray(PROJECT.meshChecks) && PROJECT.meshChecks.length)   // the solids from CAD are checked where they're built (v3: tools/v3/model.py)
+    items.push([PROJECT.meshChecks.some(c => c.bad) ? 'warn' : 'ok', `<b>Solids from CAD</b>, checked by their generator${PROJECT.meshChecksBy ? ` (${esc(PROJECT.meshChecksBy)})` : ''}<div class="mono">${PROJECT.meshChecks.map(c => esc(c.text)).join('<br>')}</div>`]);
+  if (Array.isArray(PROJECT.machineChecks) && PROJECT.machineChecks.length)   // the production check for the solids (v3: tools/v3/machine.py)
+    items.push([PROJECT.machineChecks.some(c => c.bad) ? 'warn' : 'ok', `<b>On the machine</b>${PROJECT.shop && PROJECT.shop.machine ? ` (${esc(PROJECT.shop.machine)})` : ''}, the solids' production check${PROJECT.machineChecksBy ? ` (${esc(PROJECT.machineChecksBy)})` : ''}<div class="mono">${PROJECT.machineChecks.map(c => (c.bad ? '⚠ ' : '') + esc(c.text)).join('<br>')}</div>`]);
   items.push(['info', `<b>Tightest clearances</b><div class="mono">${A.near.slice(0, 3).map(n => `${n.text}: ${f3(n.clear * s)} mm`).join('<br>')}</div>`]);
   if (A.faces && A.faces.length) items.push(['warn', `<b>Meshes with too little face</b> (under 70% of the thinner gear)<div class="mono">${A.faces.map(f => `${esc(f.pair)}: ${f3(f.ov * s)} of ${f3(f.t * s)} mm`).join('<br>')}</div>`]);
   if (A.interference.length) {
@@ -4593,8 +4694,14 @@ function normalizeState(st) {
   if (Array.isArray(st.sketches)) out.sketches = st.sketches.filter(k => k && k.plane && 'xyz'.includes(k.plane.axis) && num(k.plane.offset) && Array.isArray(k.points))
     .map(k => ({ id: String(k.id), name: typeof k.name === 'string' ? k.name : String(k.id), plane: { axis: k.plane.axis, offset: k.plane.offset },
                  closed: !!k.closed, points: k.points.filter(q => q && num(q.u) && num(q.v)).map(q => ({ u: q.u, v: q.v, smooth: !!q.smooth, ...(num(q.w) && q.w ? { w: q.w } : {}) })) }));
-  if (Array.isArray(st.drawn)) out.drawn = st.drawn.filter(d => d && /^D\d+$/.test(String(d.id)) && out.sketches.some(k => k.id === String(d.sketch)) && num(d.thickness) && d.thickness > 0)
+  const okPlace = pl => pl && Array.isArray(pl.pivot) && pl.pivot.length === 3 && pl.pivot.every(num) && Array.isArray(pl.axis) && pl.axis.length === 3 && pl.axis.every(num) && Math.hypot(...pl.axis) > 1e-9;
+  if (Array.isArray(st.drawn)) out.drawn = st.drawn.filter(d => d && /^D\d+$/.test(String(d.id)) && ((out.sketches.some(k => k.id === String(d.sketch)) && num(d.thickness) && d.thickness > 0) || okMesh(d.mesh)))
     .map(d => {
+      if (okMesh(d.mesh)) return { id: String(d.id), name: typeof d.name === 'string' && d.name ? d.name : String(d.id), mesh: { src: d.mesh.src }, thickness: 1,
+        ...(d.glass === true ? { glass: true } : {}),
+        ...(okPlace(d.place) && num(d.place.deg) ? { place: { pivot: d.place.pivot.slice(), axis: d.place.axis.slice(), deg: d.place.deg } } : {}),
+        ...(okPlace(d.hinge) && num(d.hinge.min) && num(d.hinge.max) ? { hinge: { pivot: d.hinge.pivot.slice(), axis: d.hinge.axis.slice(), min: d.hinge.min, max: d.hinge.max,
+            with: (Array.isArray(d.hinge.with) ? d.hinge.with : []).filter(x => /^D\d+$/.test(String(x))).map(String) } } : {}) };
       const k = out.sketches.find(x => x.id === String(d.sketch));
       const back = Array.isArray(d.back) && d.back.length === k.points.length && d.back.every(q => q && num(q.u) && num(q.v))
         ? d.back.map(q => ({ u: q.u, v: q.v, smooth: !!q.smooth, ...(num(q.w) && q.w ? { w: q.w } : {}) })) : null;
@@ -4943,7 +5050,7 @@ function reportText() {
   L.push('');
   L.push(S.sketches.length ? `Sketches (${S.sketches.length}):` : 'Sketches: none');
   L.push(S.drawn.length ? `Drawn parts (${S.drawn.length}, not checked for clashes yet):` : 'Drawn parts: none');
-  for (const d of S.drawn) { const k = sketchOf(d); L.push(`  - ${nameOf(d.id)}: ${k ? k.name : 'missing sketch'} pushed ${f2(d.thickness * s)} mm ${growText(d, k)}${d.back ? ', with its own back outline (a loft)' : ''}${k && !k.closed ? ' (outline open, no body)' : ''}`); }
+  for (const d of S.drawn) { if (d.mesh) { L.push(`  - ${nameOf(d.id)}: a solid from CAD (${d.mesh.src.split('?')[0]})${d.hinge ? `, hinged, swung ${f1(d.place ? d.place.deg : 0)}°` : ''}`); continue; } const k = sketchOf(d); L.push(`  - ${nameOf(d.id)}: ${k ? k.name : 'missing sketch'} pushed ${f2(d.thickness * s)} mm ${growText(d, k)}${d.back ? ', with its own back outline (a loft)' : ''}${k && !k.closed ? ' (outline open, no body)' : ''}`); }
   L.push('');
   for (const k of S.sketches) L.push(`  - ${k.name}: ${k.points.length} points (${k.points.filter(q => q.smooth).length} smooth), ${k.closed ? 'closed' : 'open'}, on the ${'xyz'.includes(k.plane.axis) ? { x: 'YZ', y: 'XZ', z: 'XY' }[k.plane.axis] : '?'} plane at ${k.plane.axis} = ${f2(k.plane.offset * s)} mm`);
   L.push('');

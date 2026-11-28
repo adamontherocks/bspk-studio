@@ -5,6 +5,7 @@ node_modules/
 .vscode/
 .idea/
 *.stl
+!sim/projects/assets/**/*.stl
 *.step
 *.stp
 *.f3d
