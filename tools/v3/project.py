@@ -306,27 +306,34 @@ def build():
         o4n = _largest(joined.union(fill).intersection(o1).difference(keep_off).buffer(0))
         whc = _cut(d4, 'Crown arbor wheel'); _set_cut(d4, whc, _poly(whc['sketch']).union(wheel_e.intersection(o4n.buffer(0.3))))
 
-        # P19 (Adam: "joined here at an angle instead of a smooth transitioned curve"): the window's edge kept at least 1.2 from the plate's
-        # edge by a smooth maximum of the wall it had and 1.2. P76 ("still looks like more of a break here rather than a continuous curve"):
-        # the first ease (a quadratic over 0.8 of wall) bent the edge from r 6 to r 2 and back within a millimetre, its bend starting and
-        # stopping at once; now the bend itself eases in and out (its rate a smoothstep, so the curve's bending has no jumps) over 2.0
-        # of wall. P27 ("there is still a sliver here"): where its edge ran within 0.3 of the wheel's pocket underneath, a thin lip of
-        # ceiling showed in its wall: there it runs out to the pocket's edge
+        # The NE plate redrawn (Adam, 2026-11-29: "lets find a new design for the ne plate that has unique and quality design elements
+        # but doesnt compromise your rules and resolver... symmetry, even smooth transitions, continuous radius"; "Build it"). Every edge is
+        # one radius from a wheel it serves. The arm keeps Beta 2's own line, a band round the minute arbor (its lower edge measures r
+        # 9.78-9.81; the window's side of it is r 11.0, 1.2 wide). The window's outer edge is r 5.25 round the crown arbor wheel, so it
+        # frames that wheel evenly, just inside its tips (5.82), and leaves the rim at least 1.2 at the case, the arm's width. Between the
+        # two arcs the window is a crescent symmetric about the line from the minute arbor to the crown arbor, its tips rounded 0.6 (half
+        # the arm). This replaces the window kept 1.2 from the plate's edge and eased (P11-P16, P19, P76, P27): it wandered 5.26-6.11 from
+        # the wheel ("the window doesnt match the radius of the gear it is framing")
+        R_ARM_OUT, R_WIN, R_TIP = 11.0, 5.25, 0.6
         wc = _cut(d4, 'Window over the crown arbor wheel'); w0 = _poly(wc['sketch'])
-        WALL, EASE = 1.2, 1.0
-        def _f(dist):
-            t = (dist - (WALL - EASE)) / (2 * EASE)
-            return WALL if t <= 0 else dist if t >= 1 else WALL + 2 * EASE * (t ** 3 - t ** 4 / 2)
-        ring, pts = o4n.exterior, []
-        for x, y in list(w0.exterior.segmentize(0.08).coords)[:-1]:
-            pp = Point(x, y); q = ring.interpolate(ring.project(pp)); dist = pp.distance(q); tt = _f(dist)
-            if dist > 1e-6 and tt > dist + 1e-9: x, y = q.x + (x - q.x) * tt / dist, q.y + (y - q.y) * tt / dist
-            pts.append((x, y))
-        w1 = _largest(Polygon(pts).buffer(0).intersection(w0))
-        pk = _poly(whc['sketch']); lip = pk.intersection(w1.buffer(0.3, 64)).difference(w1).intersection(o4n.buffer(-1.2, 64))
-        lip = unary_union([q for q in _pieces(lip) if q.area > 0.01])
-        w1 = _largest(w1.union(lip).buffer(0.05, 64).buffer(-0.05, 64).buffer(0)) if not lip.is_empty else w1
+        lune = Point(ex, ey).buffer(R_WIN, 256).difference(Point(mx, my).buffer(R_ARM_OUT, 512))
+        w1 = _largest(lune.buffer(-R_TIP, 256).buffer(R_TIP, 256).buffer(0))
+        if w1.difference(o4n.buffer(-0.8, 64)).area > 1e-4: print('  !! the NE window comes within 0.8 of the plate edge')
         _set_cut(d4, wc, w1)
+        # ... and the crescent where the crown wheel all but meets the case (its clearance r 6.12, the case 0.35-0.55 beyond it from -14 deg
+        # to 58 deg): both plates had a sliver there, each rounded by the resolver on its own, so their ends tapered apart (P58 four times,
+        # P80/P81). Where the plate between the wheel's pocket and the case would be under 0.8 it opens to the case, in the secondary plate
+        # and the NE plate's underside alike: one shape, its ends full rounds of 0.4, rounder than the resolver's own 0.3, so it has
+        # nothing to round and the two plates' walls stay one
+        R_END = 0.4
+        band_c = o1.difference(wheel_e).intersection(Point(ex, ey).buffer(8.0, 256))
+        thin_c = band_c.difference(band_c.buffer(-R_END, 256).buffer(R_END, 256))
+        thin_c = unary_union([q for q in _pieces(thin_c) if q.area > 0.05])
+        if not thin_c.is_empty:
+            crescent = thin_c.union(thin_c.buffer(0.3, 64).difference(o1))           # (and past the case edge, so no hairline is left along it)
+            crescent = crescent.union(wheel_e.buffer(0.01, 256).intersection(crescent.buffer(0.02, 64)))   # (and 10 µm into the wheel's circle: one cut, no seam)
+            _set_cut(d4, whc, _poly(whc['sketch']).union(crescent))
+            cw2 = _cut(d2, 'Crown arbor wheel'); _set_cut(d2, cw2, _poly(cw2['sketch']).union(crescent))
 
         # P17 (Adam: "shouldnt this surface go up to the bottom of the minute bridge to support the minute bridge?"): the transfer plate grows
         # under the bridge as its seat (5.86) wherever nothing turns beneath it; the bridge's well is the bridge plus its 0.1 fit (P43-P45 kept
@@ -395,7 +402,7 @@ def build():
                    'sketch': kn, 'from': 'front', 'depth': wne['depth']}
             d4['cuts'].append(rc_); _set_cut(d4, rc_, relief)
         print('  v3.3 cleaning: one floor under the transfer arbor; %d strips gone (and their sketches); the crown opening as drawn (transfer plate '
-              'island 5); NE plate root +%.1f mm2 (the island under it); window %.1f -> %.1f mm2 (eased, its lip gone); minute bridge seat +%.1f mm2; '
+              'island 5); NE plate root +%.1f mm2 (the island under it); window %.1f -> %.1f mm2 (a crescent round the crown wheel); minute bridge seat +%.1f mm2; '
               'hour bridge seat +%.1f mm2; top plate corner rounded; NE recess strips kept at the top: %d (%.1f mm2, the NE plate relieved over them)'
               % (len(strips), o4n.area - o4.area, w0.area, w1.area, o3n2.area - o3.area, lifted, n_strip, strip.area if n_strip else 0.0))
         for d in st['drawn']:

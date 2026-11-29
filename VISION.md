@@ -1301,6 +1301,27 @@ Adam: "v3 is mostly about what can you do with just an image and conversation...
       - zigzags 1,356;
       - the one relief-over-nothing left is the 46 µm at P81's tip.
     - **Sim:** P81 answered. Backup `scenes/autosave-before-p81b-20261129-002359.json`.
+  - **Why P81 took two hours (2026-11-29).** Adam: "we build a whole movement minutes at a time... and end up spending two hours on a sub mm alignment of two walls that were previously aligned???" Measuring the saved versions found it in 15 minutes. In the pushed build the walls met within 2 µm. Two things in round 4 moved them:
+    - the resolver's step 5 (legalize) rounds every thin tip again, each plate on its own;
+    - round 4's new band end on the secondary plate didn't follow the NE arm's end.
+    - A stack-aware attempt (the lower plate taking its edge from the plate above) got the tips to 11 µm, but brought back five flaws, one at P50. It was reverted.
+  - **The NE plate redrawn (2026-11-29).** Adam: "in some cases i may need to 'accept' that your rules and resolvers are the answer... lets find a new design for the ne plate that has unique and quality design elements but doesnt compromise your rules and resolver... symmetry, even smooth transitions, continuous radius". He asked Claude to lead the design; "Build it", then "Load it".
+    - **The finding.** P58 (pinned four times) and P81 are the two ends of one thin crescent. The crown arbor wheel's clearance circle (r 6.12) comes within 0.35–0.55 of the case from −14° to 58°. Both plates had a sliver there, and each plate's resolver rounded its own. The ring covers that whole crescent in the finished watch.
+    - **The design: every edge is one radius from a wheel it serves.**
+      - The arm keeps Beta 2's own line, a band round the minute arbor. Its lower edge measures r 9.78–9.81 and was left as drawn; the window's side is r 11.0, so the arm is 1.2 wide.
+      - The window's outer edge is r 5.25 round the crown arbor wheel, framing it just inside its tips (5.82). Before, it wandered 5.26–6.11 ("the window doesnt match the radius of the gear it is framing").
+      - The window is a crescent between the two arcs, symmetric about the line from the minute arbor to the crown arbor, both tips rounded 0.6 (half the arm). It went from 37.1 to 26.1 mm².
+      - The rim is at least 1.2 everywhere, the arm's width.
+      - Where the plate between the wheel's pocket and the case would be under 0.8, it opens to the case in the secondary plate and the NE plate's underside alike. It's one shape, its ends full rounds of 0.4, rounder than the resolver's own 0.3, so the resolver has nothing to round.
+    - **Lesson:** a corner that keeps fighting the rules is usually a design that fights them. Draw it from shapes the resolver leaves as they are (constant widths, rounds of at least minWall/2, one curve per shared wall), and the rules have nothing to settle.
+    - **Checked:**
+      - edge check: 0 hooks, thin spots or ledges (56 tapers, was 58);
+      - no overlaps, apart from the ring and dial-plate alternates;
+      - zigzags 1,370 (was 1,356; pushed 1,517);
+      - P81's tip within 3 µm;
+      - the NE plate's slot and the gap under its relief are both gone.
+      - The stack rules settle in two rounds, with no cuts at P81.
+    - **Sim:** P81, P58 and P76 answered. Backup `scenes/autosave-before-ne-redesign-20261129-083839.json`.
 
 ### Files
 
