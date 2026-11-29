@@ -15,7 +15,13 @@
 #   3. the cutter: air the smallest cutter cannot reach (inside corners tighter than its radius) goes back to plate, so what is
 #      stored is what the machine will leave;
 #   4. one wall across heights: the floors' walls welded where they nearly coincide and ledge starts faired (onewall);
-#   5. the tiers: the outline from the through floor, each floor's air as rings (outer anticlockwise, holes clockwise).
+#   5. the shop rules once more, on the finished floors and on every floor alike (legalize): plate narrower than minWall comes down
+#      (deepest floor first, so a corner standing through several floors gets the same round on each), then air the cutter can't
+#      reach goes back to plate (shallowest floor first). Steps 2-4 decide floor by floor and the welds move walls after the cutter
+#      has been checked, so without this the floors' corners disagreed: a round on one floor and not the next, flaps and hooks finer
+#      than the cutter where two floors' walls meet (2026-11-28, Adam's P48-P57: "your rules keep crashing edges... rather than us
+#      chasing it every time"). The changes are confined to corners (none over 0.06 mm wide on v3.3); walls away from them stay exact;
+#   6. the tiers: the outline from the through floor, each floor's air as rings (outer anticlockwise, holes clockwise).
 #
 #   python3 resolve.py IN.json PID[,PID...] [OUT.json]       (writes d['resolved'] for each part; the sim stamps its key on load)
 #   serve.py runs it for the sim's Resolve button (resolve_scene below).
@@ -50,6 +56,7 @@ def shop_of(J, d):
     s = dict(SHOP); s.update({k: v for k, v in (J.get('project', {}).get('shop') or {}).items() if k in SHOP})
     if d.get('minWall') is not None: s['minWall'] = float(d['minWall'])
     if d.get('cutter'): s['cutter'] = float(d['cutter'])                         # a part can name a smaller (or larger) end mill
+    if d.get('towerA') is not None: s['towerA'] = float(d['towerA'])            # ...and its own island size: a raised rim on a floor can stand (v3.3's transfer plate)
     return s
 
 def cut_rings(c, SK, pos_):
@@ -83,7 +90,7 @@ def floors_from(outline, func, T, shop, speck=SPECK):
     speck: plate narrower than twice this comes down, and outside corners are rounded to it once (a gear passes a few µm: its tooth
     tips are cut as drawn, since an end mill leaves an outside corner sharp)"""
     outside = diff(BOX, outline); near_part = offset(outline, 2.0)
-    tower_a = min(TOWER_A, 0.5 * sum(abs(pc.Area(p)) for p in outline) / S / S)   # (a part smaller than TOWER_A isn't an island of itself: a collar, a plug)
+    tower_a = min(shop.get('towerA', TOWER_A), 0.5 * sum(abs(pc.Area(p)) for p in outline) / S / S)   # (a part smaller than TOWER_A isn't an island of itself: a collar, a plug)
     Ls = sorted({0.0} | {f for _, f in func if f < T - 1e-6})
     R = max(speck, shop['minWall'] / 2); r_cut = shop['cutter'] / 2
     prev, A, rounded, notes = [], [], [], {'towers': 0, 'thin_added': 0.0, 'cutter_filled': 0.0}
@@ -118,6 +125,34 @@ def floors_from(outline, func, T, shop, speck=SPECK):
         A.append(clean_level(A2)); prev = A2
     return Ls, A, notes, near_part
 
+LEGAL_SIG = 1e-4      # legalize(): a change smaller than this (mm²), or nowhere LEGAL_W wide, is arc-drawing noise and is left alone
+LEGAL_W = 0.006       # (round offsets follow arcs to 2 µm, so an offset and back drifts up to ~4 µm: 2 µm slivers found on every floor
+                      # were re-applied floor by floor as µm notches; the corners it is for are tens of µm wide, edgecheck flags 8 µm)
+LEGAL_REACH = 0.002   # ... and air counts as reached by a cutter this much larger than the end mill, so a corner it rounded exactly
+                      # to the end mill's radius isn't refilled by the last µm of re-drawing
+
+def legalize(A, shop, near_part):
+    """the shop rules on the finished floors A (deepest air first, each holding the air below it), every floor alike; returns the
+    floors and the area changed (mm²). Only the pieces it changes are applied, each to every floor it reaches: a floor is never
+    combined whole with the next, since two floors' copies of one wall differ by a µm or two and combining them cuts that wall into
+    µm notches the sim shades as streaks (2026-11-28, Adam's P67-P79 "surface issue": 1500 notches pushed, 5000 when it did)"""
+    R = shop['minWall'] / 2; rc = shop['cutter'] / 2; A = list(A); moved = 0.0; touched = set()
+    def sig(paths): return [q for q in pos(paths) if ar(q) >= LEGAL_SIG and opening([q], LEGAL_W / 2)]
+    if R > 0:                                   # thin plate down, deepest first: air added on a floor is air on every floor above it
+        for i in range(len(A)):
+            C = close(A[i], R); add = sig(diff(C, A[i]))
+            if not add: continue
+            moved += sum(ar(q) for q in add); piece = inter(offset(add, 0.001), C)
+            for j in range(i, len(A)): A[j] = union(A[j], piece); touched.add(j)
+    for i in range(len(A) - 1, -1, -1):         # the cutter, shallowest first: plate it leaves on a floor is plate on every floor below
+        for _ in range(3):                      # (a fill can leave a new corner the cutter can't reach: again, up to three times)
+            miss = sig(inter(diff(A[i], opening(A[i], rc + LEGAL_REACH)), near_part))
+            if not miss: break
+            moved += sum(ar(q) for q in miss); m = offset(miss, 0.0005)
+            for j in range(i, -1, -1): A[j] = diff(A[j], m); touched.add(j)
+    for j in touched: A[j] = clean_level(A[j])  # (and no specks: a fill can leave a pinhole of air behind it)
+    return A, moved
+
 def tiers(d, Ls, A, near_part):
     """the outline (the through floor's plate) and each floor's air as rings, depth measured from the milled face"""
     T = d['thickness']
@@ -142,11 +177,14 @@ def resolve_part(J, pid, log=None):
     KO = [None] * len(A)
     A, moved = OW.regrade_levels(A, KO)
     A, cut, fill = OW.fair_levels(A, KO)
+    A, legal = legalize(A, shop, near_part)
+    A, _ = OW.regrade_levels(A, KO)                 # (the µm weld again, over the corners legalize re-drew)
     outline, tl, extra = tiers(d, Ls, A, near_part)
     if outline is None: raise ValueError(f'{pid}: nothing is left of the part')
     msg = (f"{len(Ls)} floor{'s' if len(Ls) != 1 else ''}; cutter Ø{shop['cutter']:g}: {notes['cutter_filled']:.3f} mm² of corners it can't reach left as plate; "
            + (f"walls under {shop['minWall']:g} mm taken down ({notes['thin_added']:.2f} mm²), {notes['towers']} islands; " if shop['minWall'] > 0 else f"hairlines under {2 * SPECK:g} mm taken down ({notes['thin_added']:.3f} mm²); ")
-           + f"walls made one: {moved} points welded, ledge starts faired (≤{max(cut, fill) * 1000:.0f} µm)"
+           + f"walls made one: {moved} points welded, ledge starts faired (≤{max(cut, fill) * 1000:.0f} µm); "
+           + f"shop rules on every floor alike: {legal:.3f} mm² of corners evened"
            + (f"; {extra} separate piece{'s' if extra > 1 else ''} dropped (the part is its largest piece)" if extra else '')
            + f"; {time.time() - t0:.1f} s")
     d['resolved'] = {'outline': outline, 'tiers': tl, 'face': face_of(d), 'shop': shop, 'log': msg,

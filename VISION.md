@@ -1102,6 +1102,205 @@ Adam: "v3 is mostly about what can you do with just an image and conversation...
     - **Fits:** every fit is tuned for delrin (crystal press, 0.05 sleeve fit, 2.05 bore), so re-cut the fit coupon in the metal first.
     - **Water:** no gasket, so it's dust-proof, not water-tight. The sleeve's slip fit is where an O-ring groove would go.
     - **In delrin**, the first thing to give is probably the spring bars' Ø0.8 tips in their Ø0.85 holes (roughly 50–150 N a bar), not the hinge.
+- **v3.3's case on the 4th axis: one chucking, no flip (2026-11-28).**
+  - **Adam's idea** (workholding, "no experience, just an engineer's brain"):
+    - Square the blocks and drill the four hinge holes first on the 4th axis, as the datum for everything.
+    - Then a jig on the flat bed centres each part with pins in those holes from the sides.
+    - Insides first, then seat each part into nests made like it for the flip.
+  - **Kept:** datum first, and the hinge holes are the right datum. They're where case, swivel and back meet, and the hinge line sits exactly on the pill's equator (z 3.19), the seam a flip has to blend. Inside-first with nests cut in place is real practice.
+  - **Refined for delrin:**
+    - Put the locating pins in Ø3 dowel bores in the waste, coaxial with the hinge holes. The real holes are the snug Ø2.03 socket and Ø1.25 tap holes.
+    - Pins locate; clamps on the waste corners hold. Side pins would bend the 0.9–1.08 walls once the cavity is cut, and tape barely sticks to delrin.
+  - **Then the bigger option, which Adam took** ("this takes so much hassle off this project"): the case never comes off the rotary. `tools/v3/rotary.py` draws it and checks it:
+    - The hinge line is the rotary's axis, so the pill's round is centred on it.
+    - A 60 x 82 blank of 3/4" delrin keeps a 1/2" square handle at the 6 (13 in the K02-50's jaws) and the 12 (on the tailstock's centre). That leaves 15 between the case and the jaws and 12 to the handle's end, so the spindle has room at the case's ends.
+    - The blank swings Ø63 (the case Ø55.4) in the Ø92 envelope and uses 69 of its 200.
+    - **The order:**
+      - Prep on the flat bed: the handles.
+      - Locked at 90°/270°: the hinge sockets, into the blank's flat sides (2.98 of the 4.44 is waste).
+      - Locked at 180°, then 0°: rough the insides.
+      - Rotation relief: rough, then finish the whole outside with the 1/8" ball in one continuous pass, so there's no seam.
+      - Finish the insides last.
+      - Neck the handles to Ø3 behind the swivels, snip, sand.
+    - **Reach:** the relief covers 56.0% of the case (the whole outside). Locked 0°/180° covers 42.7% (the insides) and 90°/270° 1.3% (the sockets). Nothing is unreached.
+    - **Steep for the relief:** 17.4% of the case is steep to it and gets cut by the ball's flank, 71% of that at the 12 and 6 ends round the handles. Raster the finish along the axis there, so those walls are cut down the pass rather than terraced.
+  - **Open before a cut:**
+    - Whether MakeraCAM runs plain pocket jobs at a locked angle in a 4th-axis setup. Its 4-axis mode is rotation relief only; Fusion's Makera post indexes A.
+    - The relief needs a CAM model with the openings filled, or it dives into them.
+    - Whether the Air's kit includes the tailstock (a review says it does).
+    - The K02-50's grip range (unpublished; a 1/2" square is well inside it).
+    - First, a scrap test: drill at 90°/270°, pocket from 0°/180°, and measure how well they line up.
+  - **The back** (Adam: "Yes, the back") uses the same blank, the same handles and the same axis as the case.
+    - Both parts are modelled in the watch's own frame, so the back's tap holes sit on the line of the case's sockets, and one hole program drills both.
+    - It's 11.26 tall: 1.07 above the blank's bottom, with 6.7 of waste over its sleeve. That's the price of one prep for both blanks.
+    - **No turning pass:** every face of the back looks up or down. Locked 0° reaches 66.5% (the sleeve, the bosses, the joint face, the cup's inside, the tongue). Locked 180° reaches 33.0% (the cup's outside; its steepest is the 59.5° at the rim). Locked 90°/270° reaches 0.56% (the four Ø1.25 tap holes). Nothing is unreached.
+    - **The order:**
+      - Locked 0°: face, rough, finish.
+      - Then the tap holes, after the sleeve's outside, so the drill meets the boss's face rather than 5.6 of waste.
+      - Then locked 180°.
+      - Neck to Ø4 at the sleeve's ends (y ±17.79, hidden inside the case; sand flush, since proud would bind in the 0.05 slip fit), snip.
+      - Tap M1.6 by hand, then try it on the case.
+    - Cutting its outside screwed onto the case would make the seam flush by construction, but the screw heads sit in the cutter's path. With both outsides cut on the same hinge line, the seam should meet within the rotary's accuracy anyway.
+    - Sim: "v3.3 · the back on the 4th axis". Sheet: `exports/v3-3/v3-3-rotary-back-sheet.png`. Backup `scenes/autosave-before-v3-3-rotary-back-20261128-165203.json`.
+  - **H-88** fits the rotary too: its parts are 54.5 wide and under 9 thick, swinging about Ø56. But it's faceted and flat-faced, so its parts sit well in simple 2.5D nests on the flat bed, as Adam guessed. The pill has no flat face anywhere outside, which is why the rotary suits it.
+  - **Sim:** a new project, "v3.3 · the case on the 4th axis": the chuck, handles, glass blank, case, tailstock, a 1/8" ball for scale, and the envelope (hidden at start).
+    - Rotary (A) on the chuck turns everything held. The sim's hinges can now carry a label.
+    - Adam's v3.3 scene is kept under Project → Open (backup `scenes/autosave-before-v3-3-rotary-20261128-163206.json`).
+    - Sheet: `exports/v3-3/v3-3-rotary-sheet.png`.
+- **v3.3's calibre signed (2026-11-28).**
+  - **Context:** Adam may favour this cushion calibre for production, and may re-host H-88 around it. Without its dial plate, Hemistich is a skeleton display, so the front's marks are the labels you see. The back is for a clear caseback, and for people who hold the bare movement.
+  - **How he got there:** "i can design a whole fucking watch and get hung up on the words on the movement." He traced the boxes himself (pins P3–P9) and picked the front words. The back was left to me ("let you get creative... its for fun").
+  - **Front (D5, the top plate):**
+    - **BSPK** follows the hour disc's round at 12, its near edge 1.0 off the disc's rim, 1.0 tall (Adam's third pass: "at the 12 oclock on the hour disc.. like 1mm distance from the disc").
+    - **MAKER MADE** follows it at 6, the same 1.0 off, 0.6 tall, read from inside so it stands upright.
+    - Both sit on the top plate's flat, clear of the hour bridge, the pockets and the screws' counterbores.
+  - **Back (D1's untouched wrist face):**
+    - **His words ring the four bearings,** one phrase each, in place of plain chaton rings. They sit 0.35 off each bore, in letters 0.65 tall, clockwise from 12:
+      - IDEAS DESERVE PROTOTYPES (the second intermediate, top centre).
+      - ZERO HZ · NO PAT. PENDING (the first intermediate).
+      - 5 BEARINGS · UNADJUSTED (the hour arbor; 0.21 from the hour wheel window).
+      - HAND SET · MAKER MADE · USA (the transfer arbor).
+    - **In his zone P5:** BSPK / No. 001. In his third pass CALIBRE 01 became No. 001 and POM went, so P7 is clear.
+    - **Checks:** every mark is checked clear of each hole through that face and of the others.
+  - **The first pass was too much.** The rim motto, the logo, MMXXVI, DRAWN IN BSPK STUDIO, double rings and USA on the front. Adam: "a bit like a taylor swift fan's $13 tattoo collection... the perimeter is the appealing words, but they would be hidden when in a case... perimeter around the worm window, or the bearings is what i meant." **Lesson:** a movement's marks want restraint and need to sit where the case leaves them visible.
+  - **Honest numbers:** Adam wrote "8 Bearings". The model has 5 (four flanged, one plain on the hour arbor), so it says 5 until his build says otherwise. "No Htz" became ZERO HZ.
+  - **Built:** `calibre_marks()` in `tools/v3/project.py`.
+  - **Sim:**
+    - The engraving gained text along a path (`pathtext`: fitted round a loop, or centred on a point; `ccw` reads it from inside) and rings (`circle`).
+    - The back view now turns the watch over side to side, as a caseback is read (12 up, the crown left), so back engravings, H-88's logo included, read the right way.
+    - `mechanism.js` loads with a cache-buster (now `?v=3`).
+    - Adam's nine pins are answered in place. Backups: `scenes/autosave-before-calibre-marks-20261128-183308.json`, `scenes/autosave-before-calibre-marks-v2-20261128-185812.json`, `scenes/autosave-before-calibre-marks-v3-20261128-190448.json`.
+  - **Open:** "HEMISTICH" small at the centre of the case's back, to name the watch. H-88's back plate already carries the shield logo at its centre (60% of its height). On a clear back that logo would hide the engraved calibre, and the calibre's back now carries the logo anyway.
+- **v3.3's NE arm bridged (2026-11-28).**
+  - **The problem.** Adam: "a floating arm over the crown arbor... feels like a fragile part now that we disconnected the NE plates NE arm". The NE plate's window over the crown arbor wheel left a 0.46–0.76 wall at the plate's east edge, under the 0.6 the resolver keeps, so the wall was taken down. That left the arm (1.2 wide, 1.69 thick over the wheel) hanging about 15 mm from its west end.
+  - **His notes.** Written in Claude's scratch tab by mistake, then moved into his scene as P10–P15. Two routes: close the window's thin wall (P11/P12), or grow the plate over the stem onto the secondary plate with a screw (P13–P15).
+  - **The drawn-back proposal: both routes** (sketches K601–K604): the window 1.2 in; the NE plate grown over the stem to the minute bridge (+54 mm²); the transfer plate's corner given to it; one M1.6 screw into the secondary plate at (20.4, −2.9).
+  - **His P16, and the decision.** P16, "what about just this?", was the bridge alone. Built that way ("simpler is usually better unless its for design... a clean bridge between the two parts... your call on thickness and profile"). The deciding fact: the ring covers everything east of x 20.24, so in the case it already clamps the arm's end and hides the window's east tip. The extension and screw would hold down what's already held. **K601 stays in these notes** in case the delrin part feels flexy in the hand.
+  - **Built** (in `tools/v3/project.py`, the v3.3 plate edits):
+    - **The window:** kept an even 1.2 from the NE plate's edge all round, the width the arm already had. Corners are rounded to the 0.5 cutter. Area 37.1 → 33.0 mm², the east wall 0.46 → 1.20. The arm is a closed frame round the window again: 1.2 wide and 1.69 thick, the bridge the same. The top face is untouched.
+    - **The transfer plate's corner** north and east of the minute bridge's well: cut off from the plate's top by the well, it stood as a 7.4 mm² island, and the resolver lowers islands under 40 mm² (`tools/plates/resolve.py`, TOWER_A). That was the ledge at P15, and it's deleted ("delete this ledge from this part").
+    - **The secondary plate's recess** for the transfer plate, re-cut to follow, so that spot is the same flat (4.6) as the space over the stem (P14). P10's step is covered by the whole arm.
+  - **Checked in the sim by ray:** the bridge, P10, P11 and P12 are solid NE plate at 7.45; P14 and P15 are both the secondary plate's flat at 4.6. The transfer plate now resolves with 0 islands (0.53 mm² of hairline, was 7.76).
+  - **Also in the notes:** the NE plate's one remaining "island" is underneath. The strip beyond the wheel's pocket is under 0.6 in plan, so it's milled to the pocket's depth. Nothing shows from the top.
+  - **Sim:** pins P10–P16 answered; the proposal sketches removed. Backup `scenes/autosave-before-ne-bridge-20261128-195000.json`.
+- **v3.3's calibre: house cleaning (2026-11-28).** Adam: "i went diffing in the calibre and found some mods... little well deserved house cleaning... this thing is getting better and better!" He pinned ten spots (P17–P26), written in Claude's scratch tab and moved into his scene. "yes, do them all." All are built in the v3.3 plate edits in `tools/v3/project.py`:
+  - **P25/P26, an uneven floor under the transfer arbor.** Two main-plate pockets met with floors 6 µm apart (the transfer pinion's 6.7437, the first intermediate wheel's 6.75). Now one floor at 6.75; the main plate resolves with 14 floors, not 15.
+  - **P23/P24, dents.** Twelve "strips lowered into the floor", left in the secondary plate by an older pass, are deleted. P23's spot is now under the NE plate's root. P24's wedge (where the transfer wheel's pocket meets the minute bridge's edge) was too thin to stand and the resolver would lower it into a shelf, so it's sunk into the pocket. Five more visible slivers of the secondary plate under 0.6 got the same treatment: no shelves of the secondary plate are left.
+  - **P19, the bridge repair "joined at an angle".** The window's edge is now kept at least 1.2 from the NE plate's edge by a smooth maximum (C1, eased over 0.8 of wall, a few mm of edge), so it bends into the frame. Window 37.1 → 31.7 mm².
+  - **P18, a step at the NE arm's tip.** The NE plate now runs to the movement's edge there.
+  - **P18, the recesses.** The secondary plate's recesses for the NE and transfer plates are re-cut to each plate plus 0.05 (the fit).
+  - **P21/P22.** P22 wasn't the NE plate's recess. It was a 14.3 mm² island of the secondary plate's top, boxed in by pockets, which the resolver lowers into a shelf. Adam's fix: the NE plate grows over it (+24 mm²), 0.3 clear of the minute pinion, its wheel pocket extended over the crown arbor's wheel. The thin finger it first left between two clearances is trimmed.
+  - **P17, the minute bridge "should be supported".** 46 mm² spanned 1.26 above the secondary plate, which can't rise (1/8"). The transfer plate grows under it as its seat (5.86, +17.3 mm²) wherever nothing turns beneath; the transfer wheel, minute pinion and crown arbor wheel keep 0.3. Seated: 24 → 40 mm²; the rest spans the wheels.
+  - **P20, the hour bridge.** The top plate's lowered arms pocket (5.56) ran 4.9 mm² under it, 0.3 below its seat. Raised to the seat under the bridge (+5.2 mm²).
+  - **Checked, by a visible-surface height map of every plate's resolved shape and by ray in the sim:**
+    - The visible recess floor is down from 16.3 to 2.5 mm². All of it is under the ring except 0.18 mm² between the minute bridge and the worm's window. That includes two seams where the top plate meets its neighbours, the natural gap between plates.
+    - No shelves of the secondary plate are left.
+    - Both bridges sit on their seats at 5.8625.
+    - P18–P23 are solid NE plate at 7.45.
+  - **The process fix: a marked scratch tab.** Adam wrote two batches of notes in Claude's scratch tab, which looks identical to his. Claude's scratch copy is now synced by `scratchpad/sync_scratch.py`, which adds a striped "CLAUDE'S SCRATCH COPY" banner and a "SCRATCH ·" tab title (in the copy only), and the scratch tab is closed after each check.
+  - **Sim:** all 26 pins answered, locks kept. Backup `scenes/autosave-before-cleanup-20261128-203203.json`.
+  - **Second round, P27–P47** (Adam: "a bunch more notes", in his own tab this time). Some of the first round was undone:
+    - **The crown opening, restored (P34–P39).** Adam: "this wall originally followed a symetrical cut out... I liked that symetrical opening here over the crown and all these edits has lost that... look through the history".
+      - It's Beta 2's own design: the NE plate's edge dips to a point at (19.4, +3.9) and rises to the edge at +5.0, and the transfer plate's corner mirrors it at −3.9 / −5.0.
+      - The resolver had always lowered the transfer plate's half as a 7 mm² island (under its 40 mm²): the ledge pinned earlier, which the first round deleted (P15), and the first round also put a bump on the NE plate's tip (P18).
+      - Now both are kept as drawn, mirrored to within 0.01–0.16, at full height. The fix is in the resolver: `tools/plates/resolve.py` takes a per-part island size (`towerA`, default 40). The transfer plate's is 5, since a raised rim on its own floor isn't a tower.
+      - The secondary plate's is also 5, so its top inside the opening (boxed in by the plates' recesses, the worm's window and the edge) stays at 4.6: P34, P35's surroundings, P36 and P14 are one flat. P35 itself is under the NE plate's restored tip.
+      - The crown arbor wheel's pocket stays where the wheel turns, even though Adam's P34 trace runs over it.
+    - **The NE plate's root, to his trace (P28–P30):** "this peninsula would cover this profile of the peninsula below it... not including P29's overhanging nothing part". It covers just the secondary plate's island below (+14.4 mm²), with its joins filleted (R 0.6, no dent).
+    - **The window's lip (P27):** its edge ran 0.1 inside the wheel's pocket below, leaving a sliver of ceiling in its wall. It now runs out to the pocket's edge there.
+    - **Corners and wells (P31–P33, P43–P45):**
+      - The top plate's 88° corner at the second intermediate's pad is rounded (R 0.8). The main plate's recess follows, and its thin wedge there sinks into the wheel's pocket.
+      - Every recess under a plate is that plate plus its 0.05 fit, and each bridge's well is the bridge plus its 0.1 fit, all even offsets, so their edges follow.
+    - **Floating traces (P40–P42):** the 12 deleted strips' sketches had been left behind and drew as floating outlines. They're deleted.
+    - **Ridged walls (P46/P47).** The rebuilt outlines were dense, uneven straight steps that shaded as flat facets. Now they're even 0.2 steps, lightly smoothed between true corners; the sim blends wall normals within 35°, so the walls shade as one curve.
+      - Smooth (spline) dots were tried first and made it worse: their 24 steps per dot snap to the resolver's 0.1 µm grid as zigzags.
+      - The NE plate's resolved outline went to 8 zigzags (was 116 with splines, 6 before this round with long uneven segments). The rest sit in the window's cutter-rounded tips.
+    - **Checked:**
+      - The visible recess floor is 1.38 mm²: two seams and two specks, all under the ring, plus 0.18 mm² between the minute bridge and the worm's window.
+      - Both bridges sit on their seats, there are no islands lowered in the secondary or transfer plates, and walls were checked by eye.
+    - **Lesson** (saved to memory): when a tool's artifact mars a design feature, fix the tool's rule (here the per-part island size), not the feature.
+    - **Sim:** all 47 pins answered. Backup `scenes/autosave-before-cleanup2-20261128-211435.json`.
+  - **Third round, P48–P59: fixing the rules, not the corners.** Adam: "it looks like your rules keep crashing edges... maybe look into that rather than us chasing it every time we fix something and it breaks 6 more corners???" Twelve pins: "bad wall radius" ×7, "dent", "dented wall", "bad radius" ×2, and P58, the fourth pin on one ledge ("why for the love of god wont you raise the surface of this ledge to match p59").
+    - **An edge check first** (`tools/plates/edgecheck.py`, now printed by every v3.3 build). It finds by rule what Adam pins on a resolved plate:
+      - hooks: air the Ø0.5 can't reach;
+      - thin: plate under 0.6 still standing;
+      - ledges: one wall drawn twice a hair apart;
+      - tapers (a ledge easing into the wall below) are counted but aren't flaws.
+      - It flagged every spot pinned in this round and the last, plus about 130 nobody had found. Pushed v3.3 had 114 flaws (the resolver's own), and the first two rounds' hand patches took that to 155.
+    - **The resolver's rule** (`tools/plates/resolve.py`, step 5, `legalize`). Steps 2–4 decided floor by floor, and the welds that make one wall across floors moved walls after the cutter check. So a corner was rounded on one floor and not the next, and flaps and spikes finer than the cutter were left where two floors' walls met.
+      - Now the shop rules run once more on the finished floors, every floor alike: plate under minWall comes down (deepest floor first), then air the cutter can't reach goes back to plate (shallowest first), then any pinhole of air left behind is dropped.
+      - Corners only change: on v3.3 no change is wider than 0.06 mm, and walls away from corners stay exact.
+      - Flaws went from 54 hooks, 28 thin and 4 ledges to 0, 0 and 1. The one left is a 10 µm double wall on one corner of the main plate, at (−14.8, 3.9).
+    - **The hand patches out** (`tools/v3/project.py`): the sinking of thin slivers from the first two rounds (P24, P31) is removed. Their mitred patches were what dented P48/P49. The resolver does that job now, on every floor.
+    - **P58, the ledge: turned around.** It was a strip of the NE plate's recess (0.325 down), squeezed between the crown arbor wheel's pocket and the plate's edge from P58 up the NE edge. The NE plate really sits over it, which is why earlier passes kept it.
+      - Now any part of a recess that would show as a strip under 1.0 wide stays at the secondary plate's top (4.6).
+      - The plate above is relieved instead: the NE plate, milled from underneath anyway, takes a 0.325 relief over the strip plus its fit. That's two pieces, 5.8 mm².
+      - P58, P10, P18 and P35 are now on the same 4.6 as P59 and P36.
+    - **Checked:**
+      - Every pinned spot was plotted floor by floor, before and after.
+      - The plates were checked in 3D in pairs at every layer: no overlaps. The only overlap is the ring and the dial plate, which are alternates.
+      - The plates were viewed alone in the scratch tab.
+    - **Sim:** P48–P59 answered. Backup `scenes/autosave-before-edgefix-20261128-220254.json`.
+  - **Fourth round, P60–P79.** Adam: "your fix, really fixed those corners! something caused those two ledges. check it all out and tell me what you see", then "Fix all five". Most of it traced back to rounds 2 and 3:
+    - **Surface streaks (P67–P79).** Round 3's resolver step combined each floor whole with the next. Where two floors share a wall, their copies differ by a µm or two, so this re-cut every shared wall into µm zigzags. It also re-applied 2 µm arc-drawing noise as if it were a repair.
+      - Now the step applies only the pieces it changes, each to the floors it reaches. Noise is anything under 6 µm wide or 1e-4 mm², and the cutter fill repeats up to three times.
+      - Zigzag vertices on the five plates: 1,517 pushed, 5,002 after round 3, 1,329 now.
+      - The jogs left (P72, P73, P77–P79) are sub-micron to few-micron, in short corners that were like that before round 3.
+    - **The NE plate's relief (P60, P66).** Round 3 relieved the NE plate over every recess strip it raised on the secondary plate. Where a strip is under 0.6 wide the resolver lowers it again, so the relief there sat over nothing (P60 also sat over a bit nobody asked to raise).
+      - Now only what stands is raised: the secondary plate's top there, opened by 0.32.
+      - Two reliefs are left, 1.85 and 1.40 mm², at P58 and near the top of the NE edge (P66), each with a clean curved edge.
+    - **One wall across plates (P61, P62)**, `tools/plates/stackwall.py`, run by the v3.3 build on the resolved stack. Where a plate's floor shows beside the plate sitting on it as a strip under 0.6 wide, thin all along, the lower plate's wall moves out to meet the edge above: the strip is cut down to the floor beside it. That applies only along the stretch where the far side drops away into a pocket or hole.
+      - **Left alone:**
+        - fit gaps, where the far side rises into a well's wall;
+        - the floor in a joint between two plates side by side;
+        - anything within 0.5 of the stack's outer edge, which is the case's fit.
+      - **First tries went wrong.** It trenched the joint between the top and transfer plates, split one strip across six floors that the cutter couldn't reach (3 hooks, 4 ledges, and it never settled), and would have notched the main plate's outer edge.
+      - **Fixed by:** requiring contact along the strip (at least 0.5 mm and three times its width), ignoring floors that touch it less than 15%, and the outer-edge margin.
+      - **Now it settles in one pass with five cuts:** P62's two (the main plate's pockets out to the top plate's rounded corner), P61 (the secondary plate's inner edge cut back 0.08 to the NE plate's), the top of P58's NE strip, and a 6 o'clock strip.
+      - Strips still showing are fit gaps, the joint, and the transfer plate set in from the SE outer edge under the ring.
+    - **P76.** The window ease from P19 bent the window's edge from r 6 to r 2 and back within a millimetre, and the bend started and stopped abruptly. The ease is now a smoothstep-rate blend over 2.0. The tightest radius went from 0.62 to 1.91, and the sharpest change of bend from 36.6 to 1.8 /mm².
+    - **P64/P65 (design).** Within Adam's trace, the transfer plate's edge strayed up to 0.57 off the transfer wheel's clearance circle (r 6.12, the secondary plate's pocket wall). It now follows the circle to within 0.01, at the bridge seat's height (5.86).
+    - **P63:** not thin. It's the hour bridge's well wall, with 3.4 mm behind it and a 1.56 floor.
+    - **Checked:**
+      - edge check: 0 hooks, thin spots or ledges on every plate (60 tapers);
+      - no overlaps between plates, except the ring and dial plate, which are alternates;
+      - the pins, before and after, as plots;
+      - the plates in the scratch tab;
+      - build time 1:42.
+    - **Sim:** P60–P79 answered. Backup `scenes/autosave-before-round4-20261128-231842.json`.
+  - **P80/P81, the two ledges he meant** (Adam: "way way way better!!!!! these were the two ledges i described", with two photos from the side). Both are seats between stacked plates:
+    - **P81: a relief over nothing.** The band along the top of the NE edge, raised for P58, was cut off from the rest of the secondary plate's top. The resolver lowers islands under 5 mm², so it came back down while the NE plate kept its relief: a 0.325 slot in the outer wall.
+      - Now a strip is only raised if what stands is part of a piece of at least 5 mm². The one relief left is at P58 (1.3 mm²).
+    - **P80: an overhang.** The NE plate's root (filleted for P30) reached 0.03–0.1 past what the secondary plate can hold up, since its thin finger comes down to the pocket floor. So the NE plate's edge hung over a slot.
+      - `stackwall.find_overhangs` does the other half of one wall across plates: where a plate's edge sticks out past the plate under it by a strip under 0.6, along its own edge, it's trimmed back to the wall below.
+      - It doesn't trim within 0.5 of the case edge, and it leaves bridges across pockets alone.
+      - It trimmed the NE plate's root, plus four spots on the top plate, including a symmetric pair over the main plate's hour wheel window.
+    - **Checked:**
+      - a seat check: no relief over nothing;
+      - the only overhangs left are two bridges across pockets, a 10 µm hairline under the NE window, and a speck at the case edge;
+      - edge check: 0 hooks, thin spots or ledges;
+      - no overlaps;
+      - 1,364 zigzags;
+      - sections cut through both pins.
+    - **Sim:** P80 answered. P81 had already been removed in Adam's tab before the load; its text is kept in the scratchpad. Backup `scenes/autosave-before-p80-20261128-235002.json`.
+  - **P81 again (2026-11-29), with a photo from inside the crown wheel's pocket.** The NE plate's arm tip hung about 0.1 past the end of the secondary plate's band, a lip over the pocket.
+    - **What the trim rule missed.** It only looked along a plate's outer outline, and only trimmed with through cuts. Now it looks along every wall of a plate's underside and trims at the depth of the cut beside it (here the NE plate's wheel pocket, 1.4875 from underneath).
+      - Trims are capped at slivers under 0.3 wide (`LIP`). The first try trimmed the secondary plate's 0.45 lip over the main plate's worm window: a 5 mm band through the plate by the crown opening.
+      - Trims run right up to the case edge, since a trim only makes the upper plate smaller.
+      - One wall and the trims run three rounds together, both found on the same plates, with 0.01 laps and 20 µm noise.
+    - **What's left: the plates meet within 46 µm at that tip** (from about 0.1). Both plates are thin there (the band between the wheel's circle and the edge narrows below 0.6), and each plate's resolver rounds its own thin end.
+      - Three ways to force one shared end were tried and dropped, each leaving new hooks and ledges elsewhere:
+        - a final snap of the upper plate to the lower;
+        - a shared end, rounded 0.33, cut into both plates (it also grabbed the wrong pairs and cut through three plates);
+        - the band's thin end drawn into both crown pockets.
+      - Exact shared ends need a resolver that rounds stacked plates together. That's the follow-up.
+    - **Lesson:** when a fix keeps moving the flaw around, stop after a few tries, ship the clean state, and say what's left. Don't stack more machinery.
+    - **Checked:**
+      - edge check: 0 hooks, thin spots or ledges;
+      - no overlaps;
+      - zigzags 1,356;
+      - the one relief-over-nothing left is the 46 µm at P81's tip.
+    - **Sim:** P81 answered. Backup `scenes/autosave-before-p81b-20261129-002359.json`.
 
 ### Files
 
@@ -1450,6 +1649,7 @@ The first real project (§10.8). It pulls forward the build-order rows it needs;
 - **A minimum wall breaks a well out through the plate's edge** (2026-11-23): the haute main plate takes down walls under 0.6 mm, and two bridge wells had come within 0.5 of the outline, so the resolver opened them through the edge and a top plate screw lost its thread. The design checker had passed: it read the drawn pockets, not the resolved plate. Keep every well 1.0 inside the edge, and check screws against the resolved tiers.
 - **A ledge rule that cascades cuts islands loose** (2026-11-24): lowering every thin visible strip level by level took the 0.05 joint between two plates all the way down into a deep recess. That isolated the block under the transfer plate's foot, the resolver took it down as a free-standing island, and the anchor screw lost its thread. Count a well's clearance ring as part of the plate in it, lower a strip once to the highest surface really beside it, never touch a wheel's floor, and check screws against the resolved plate.
 - **A check that doesn't model a part can't find its clash** (2026-11-24): A2's bearing sat 0.12 inside A1's teeth through two passes and every check, because bearings were holes, never solids. Adam asked for a fine-tooth review before cutting, and the stack-up found it in minutes. → every bought part (bearings, screws, collars) is a solid in the clash check, and every production hand-off gets a stack-up per arbor.
+- **Patching corners one pin at a time** (2026-11-28): two rounds of v3.3 house cleaning fixed each pinned corner by hand (sinking slivers with square patches, offsetting recesses), and each round dented walls nearby. Adam: "your rules keep crashing edges... rather than us chasing it every time we fix something and it breaks 6 more corners". The plate resolver itself left 114 such flaws in the pushed version. → a flaw a pin points at gets a check that counts every one like it (`tools/plates/edgecheck.py`, run on every build), and the fix goes in the rule that makes them (here the resolver's step 5). Hand patches on resolved geometry are a last resort, and get the same check afterwards.
 - **Battery died mid-session** (2026-11-06): autosave kept the layout, but the log and undo history live only in the page and were lost on reload. A Save scene file is the durable copy. Test new code on a separate port (its own browser storage) so the designer's autosave is never touched.
 
 ---

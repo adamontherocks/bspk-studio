@@ -1,0 +1,192 @@
+{
+ "format": "bspk-studio-scene",
+ "version": 3,
+ "savedAt": "2026-11-28T16:51:25",
+ "state": {
+  "pos": {},
+  "sketches": [],
+  "drawn": [
+   {
+    "id": "D1",
+    "name": "The 4-jaw chuck (K02-50) on the Air's 4th axis: turn it with Rotary (A) and the handles, blank and back turn with it",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/chuck.stl?v=2"
+    },
+    "hinge": {
+     "pivot": [
+      0.0,
+      0.0,
+      3.19
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "min": -180,
+     "max": 180,
+     "with": [
+      "D2",
+      "D3",
+      "D15"
+     ],
+     "label": "Rotary (A)"
+    }
+   },
+   {
+    "id": "D2",
+    "name": "Handles: 1/2\" square, left on the blank at the 6 and 12; the 6's in the jaws (13), the 12's on the tailstock's centre. Drawn as they end: necked to \u00d84 at the sleeve's ends (the case hides them) for the snip",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/handles-back.stl?v=2"
+    }
+   },
+   {
+    "id": "D3",
+    "name": "Blank: 60 x 82 of 3/4\" delrin, its middle on the hinge line (z 3.19): the same for the case and the back",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/blank.stl?v=2"
+    },
+    "glass": true
+   },
+   {
+    "id": "D15",
+    "name": "Back (v3.3, the cup): chucked like the case, its tap holes on the same line",
+    "mesh": {
+     "src": "projects/assets/v3-3/back.stl?v=19"
+    }
+   },
+   {
+    "id": "D4",
+    "name": "Tailstock's live centre (a review says the Air's 4th-axis kit includes the tailstock: check yours)",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/tailstock.stl?v=2"
+    }
+   },
+   {
+    "id": "D5",
+    "name": "The 4th axis's work envelope: \u00d892 x 200 (Makera), from the jaws' faces",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/envelope.stl?v=2"
+    },
+    "glass": true
+   },
+   {
+    "id": "D6",
+    "name": "\u00d81/8\" ball end mill, for scale (the spindle above it isn't drawn)",
+    "mesh": {
+     "src": "projects/assets/v3-3-rotary/tool.stl?v=2"
+    }
+   }
+  ],
+  "fits": {}
+ },
+ "project": {
+  "format": "bspk-studio-project",
+  "id": "v3-3-rotary-back",
+  "name": "v3.3 \u00b7 the back on the 4th axis",
+  "title": "v3.3 on the rotary: the back, chucked like the case",
+  "blurb": "The back on the same blank, the same handles and the same axis as the case, so its tap holes sit on the line the case's sockets do. Every face of the back looks up or down, so it needs no turning pass: locked at 0\u00b0 the sleeve and the cup's inside, at 90\u00b0 and 270\u00b0 the tap holes through the bosses, at 180\u00b0 the cup's outside. The handles neck onto the sleeve's ends, which the case hides. Turn it with Rotary (A) on the chuck.",
+  "source": [
+   "Claude, 2026-11-28, from Adam's workholding idea (hinge holes first, on the 4th axis) and the rotary option"
+  ],
+  "plate": {
+   "name": "Bench",
+   "z": -43.81,
+   "role": "Just a floor under the setup (its height is only for the picture)."
+  },
+  "groups": {
+   "drawn": "The rotary setup"
+  },
+  "focus": [
+   {
+    "id": "setup",
+    "label": "The setup: chuck, handles, blank, back, tailstock",
+    "parts": [
+     "D1",
+     "D2",
+     "D3",
+     "D15",
+     "D4",
+     "D6"
+    ]
+   },
+   {
+    "id": "room",
+    "label": "Room: the setup in the \u00d892 x 200 envelope",
+    "parts": [
+     "D1",
+     "D2",
+     "D3",
+     "D15",
+     "D4",
+     "D5"
+    ]
+   }
+  ],
+  "arbors": [],
+  "hands": [],
+  "stages": {},
+  "targets": [],
+  "rate": null,
+  "rules": {},
+  "shop": {
+   "machine": "Makera Carvera Air, 4th axis",
+   "cutter": 0.5,
+   "note": "black delrin; one chucking"
+  },
+  "defaults": {
+   "movementD": 120,
+   "minGap": 0.3,
+   "zMax": 12,
+   "view": {
+    "height": 70,
+    "mid": 3.19
+   },
+   "stages": {},
+   "pos": {},
+   "fits": {}
+  },
+  "startHidden": [
+   "D5"
+  ],
+  "meshChecks": [
+   {
+    "text": "Locked at 0\u00b0 (the inside up) reaches 66.5% of the back; locked at 180\u00b0 (the bottom up) 33.0%; both 0.01%; at 90\u00b0/270\u00b0 (the tap holes) 0.56%; nothing reaches: 0.00%"
+   },
+   {
+    "text": "No turning pass needed: the locked angles reach all of it (a rotation relief would reach 50.5%, mostly the cup's outside)"
+   },
+   {
+    "text": "Room: the blank swings \u00d863.0 (the back \u00d854.2) in the \u00d892 envelope; 69 of its 200 long"
+   }
+  ],
+  "meshChecksBy": "tools/v3/rotary.py",
+  "machineChecks": [
+   {
+    "text": "0. Prep, the same as the case's: a 60 x 82 blank of 3/4\" delrin, 1/2\" square handles on the hinge line (z 3.19, the blank's middle), centre-punch the 12. The back is 11.26 tall: it sits 1.07 above the blank's bottom, with 6.7 of waste over its sleeve"
+   },
+   {
+    "text": "1. Chuck it exactly like the case (the same handles, jaws and axis), so the back's tap holes sit on the same line as the case's sockets"
+   },
+   {
+    "text": "2. Locked at 0\u00b0 (the inside up): face the 6.7 off the top; rough, then finish the sleeve (1.4, the bosses 2.2), its outside down to the joint face (z -1.1), the cup's inside and the crown's tongue"
+   },
+   {
+    "text": "3. Locked at 90\u00b0 and 270\u00b0: \u00d81.25 through the four bosses (2.20 each). After the sleeve's outside, so the drill meets the boss's face, not 5.6 of waste first"
+   },
+   {
+    "text": "4. Locked at 180\u00b0 (the bottom up): rough, then finish the cup's outside, the pill's round and its flat, with the \u00d81/8\" ball; the steepest is the 59.5\u00b0 at the rim. No turning pass: every face of the back looks up or down"
+   },
+   {
+    "text": "5. Neck each handle to \u00d84 at the sleeve's end (inside the case once it's assembled), finish round it, snip, sand flush: proud would bind in the 0.05 slip fit, a hair low doesn't matter"
+   },
+   {
+    "text": "6. Tap the four holes M1.6 by hand (the plug tap: they're through)"
+   },
+   {
+    "text": "7. Try it on the case: both outsides were cut on the same hinge line, so the joint should meet within the rotary's accuracy; sand the seam assembled if it doesn't"
+   }
+  ],
+  "machineChecksBy": "tools/v3/rotary.py"
+ }
+}

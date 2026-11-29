@@ -4025,7 +4025,7 @@ function renderSelected() {
     el.appendChild(para('pin', 'Curved surfaces the sketch tools can\u2019t draw yet. It has no dots: change it by conversation, and its script rebuilds it.'));
     if (d.hinge) {
       el.appendChild(subHead('Hinge'));
-      el.appendChild(control({ label: 'Swing (down +)', unit: '°', min: d.hinge.min, max: d.hinge.max, step: 0.5, value: d.place ? d.place.deg : 0,
+      el.appendChild(control({ label: d.hinge.label || 'Swing (down +)', unit: '°', min: d.hinge.min, max: d.hinge.max, step: 0.5, value: d.place ? d.place.deg : 0,
         onInput: v => { beginEdit(); swingPart(d, v); requestSolve(); },
         onCommit: (v0, v1) => commit({ key: `sw:${p.id}`, from: v0, to: v1, adapt: false, make: (x, y) => `${nameOf(p.id)} swung ${f1(x)}° → ${f1(y)}°` }) }));
     }
@@ -4701,7 +4701,8 @@ function normalizeState(st) {
         ...(d.glass === true ? { glass: true } : {}),
         ...(okPlace(d.place) && num(d.place.deg) ? { place: { pivot: d.place.pivot.slice(), axis: d.place.axis.slice(), deg: d.place.deg } } : {}),
         ...(okPlace(d.hinge) && num(d.hinge.min) && num(d.hinge.max) ? { hinge: { pivot: d.hinge.pivot.slice(), axis: d.hinge.axis.slice(), min: d.hinge.min, max: d.hinge.max,
-            with: (Array.isArray(d.hinge.with) ? d.hinge.with : []).filter(x => /^D\d+$/.test(String(x))).map(String) } } : {}) };
+            with: (Array.isArray(d.hinge.with) ? d.hinge.with : []).filter(x => /^D\d+$/.test(String(x))).map(String),
+            ...(typeof d.hinge.label === 'string' && d.hinge.label ? { label: d.hinge.label.slice(0, 40) } : {}) } } : {}) };   // (a label: the v3.3 rotary's 'Rotary (A)')
       const k = out.sketches.find(x => x.id === String(d.sketch));
       const back = Array.isArray(d.back) && d.back.length === k.points.length && d.back.every(q => q && num(q.u) && num(q.v))
         ? d.back.map(q => ({ u: q.u, v: q.v, smooth: !!q.smooth, ...(num(q.w) && q.w ? { w: q.w } : {}) })) : null;
@@ -4962,6 +4963,8 @@ const BUILT_IN = [
   { id: 'v3', name: 'v3 · cushion case for Beta 2 (from one image)', file: 'projects/v3.json' },
   { id: 'v3-2', name: 'v3.2 · lugs raised to the case\'s centre line', file: 'projects/v3-2.json' },
   { id: 'v3-3', name: 'v3.3 · the pill (a true pill case round a cushion movement)', file: 'projects/v3-3.json' },
+  { id: 'v3-3-rotary', name: 'v3.3 · the case on the 4th axis (one chucking, no flip)', file: 'projects/v3-3-rotary.json' },
+  { id: 'v3-3-rotary-back', name: 'v3.3 · the back on the 4th axis (chucked like the case)', file: 'projects/v3-3-rotary-back.json' },
   { id: 'beta2-fits', name: 'Beta 2 · fit coupon (cut this first)', file: 'projects/beta2-fits.json' },
   { id: 'air-size-study', name: 'Air size study', file: 'projects/air-size-study.json' },
   { id: 'hemistitch-slava', name: 'Hemistitch + Slava donor', file: 'projects/hemistitch-slava.json' },
@@ -5173,7 +5176,7 @@ function setGrid(on) {
   if (grid) grid.visible = gridOn;
   gridLabel();
 }
-const VIEWS = { iso: [1, -1.15, 0.95], top: [0, -0.001, 1], back: [0, -0.001, -1], side: [0, -1, 0.02] };
+const VIEWS = { iso: [1, -1.15, 0.95], top: [0, -0.001, 1], back: [0, 0.001, -1], side: [0, -1, 0.02] };   // back: turned over side to side, as a caseback is read (12 up, the crown left), so its engraving reads (2026-11-28)
 const stackMid = () => ((PD.view && PD.view.mid != null ? PD.view.mid : 4.2) + explode * EXPLODE_STEP * LMAX / 2) * scale;
 
 function rebuildGrid() {
@@ -5418,6 +5421,6 @@ let last = performance.now(), lastPick = 0;
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
 <script src="sketch.js"></script>
-<script src="mechanism.js"></script>
+<script src="mechanism.js?v=3"></script>   <!-- (bump when mechanism.js changes: 3 = path text centred and read from inside, 2026-11-28) -->
 </body>
 </html>

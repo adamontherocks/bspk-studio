@@ -540,7 +540,8 @@
   // ---------- engraving: ticks, numbers, text and images printed on a drawn part's face ----------
   // PROJECT.decor.engrave[partId] = [items] (on its top face) or { items, face: 'top' | 'bottom', z } (2026-11-26, the H-88: a face
   // under a ridge, and the back plate's wrist side, seen from below so it reads from the back). Items: arc / ring (ticks), text
-  // ({ text, at, cap or size, font, weight, spacing, angle, narrow, maxw: narrowed to fit that width, mm }), image ({ src, at, w, h }: a transparent PNG, drawn as it is).
+  // ({ text, at, cap or size, font, weight, spacing, angle, narrow, maxw: narrowed to fit that width, mm }), image ({ src, at, w, h }: a transparent PNG, drawn as it is),
+  // pathtext ({ text, pts: a closed path, cap, font, weight, fit, start, align: 'center', ccw }: round a loop or along an arc) and circle ({ c, r, w }: a ring).
   const IMGS = {};
   function engrave(part, d, spec) {
     const k = sketchOf(d);
@@ -586,6 +587,37 @@
             const [ax, ay] = P(it.c[0] + it.r * Math.cos(a), it.c[1] + it.r * Math.sin(a)), [bx, by] = P(it.c[0] + (it.r - L1) * Math.cos(a), it.c[1] + (it.r - L1) * Math.sin(a));
             g.lineWidth = (maj ? 0.28 : 0.15) * px; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
           }
+        } else if (it.kind === 'pathtext' && Array.isArray(it.pts) && it.pts.length > 2 && it.text) {
+          // text that follows a closed path (2026-11-28, Adam: "trace the perimeter of something with some words"): laid out as the face is
+          // seen, clockwise so the letters' tops face out, from pts[0]; fit: spread to fill the whole loop, so the end meets the start
+          // ccw: anticlockwise, the tops facing in (a word under a disc reads upright); align 'center': the word centred on pts[0]
+          let Q = it.pts.map(p => P(p[0], p[1])), area = 0;
+          for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; area += a[0] * b[1] - b[0] * a[1]; }
+          if ((area < 0) !== !!it.ccw) Q = [Q[0], ...Q.slice(1).reverse()];
+          const L = [0];
+          for (let i = 1; i <= Q.length; i++) { const a = Q[i - 1], b = Q[i % Q.length]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+          const total = L[L.length - 1];
+          const at = s0 => {
+            const t = ((s0 % total) + total) % total; let i = 1;
+            while (i < L.length - 1 && L[i] < t) i++;
+            const a = Q[i - 1], b = Q[i % Q.length], f = (t - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
+            return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+          };
+          const fam = `${it.weight || 600} %spx ${it.font ? it.font + ', ' : ''}Georgia, serif`;
+          g.letterSpacing = '0px'; g.textBaseline = 'alphabetic'; g.font = fam.replace('%s', '100');
+          const fpx = it.cap > 0 ? (100 * it.cap * px) / (g.measureText('H').actualBoundingBoxAscent || 72) : (it.size || 1.2) * px;
+          g.font = fam.replace('%s', fpx.toFixed(2)); g.textBaseline = 'middle';
+          const chars = [...it.text], ws = chars.map(ch => g.measureText(ch).width), natural = ws.reduce((s, w) => s + w, 0);
+          const gap = it.fit ? Math.max(0, (total - natural) / chars.length) : (it.spacing || 0) * fpx;
+          let s = (it.start || 0) * px - (it.align === 'center' ? (natural + gap * (chars.length - 1)) / 2 : 0);
+          for (let i = 0; i < chars.length; i++) {
+            const [x, y] = at(s + ws[i] / 2), p0 = at(s), p1 = at(s + ws[i]);
+            g.save(); g.translate(x, y); g.rotate(Math.atan2(p1[1] - p0[1], p1[0] - p0[0])); g.fillText(chars[i], 0, 0); g.restore();
+            s += ws[i] + gap;
+          }
+        } else if (it.kind === 'circle' && Array.isArray(it.c) && it.r > 0) {   // a ring (a bearing's chaton, as old movements ring their jewels)
+          const [cx, cy] = P(it.c[0], it.c[1]);
+          g.lineWidth = (it.w || 0.12) * px; g.beginPath(); g.arc(cx, cy, it.r * px, 0, 2 * Math.PI); g.stroke();
         } else if (it.kind === 'image' && it.src) {
           let im = IMGS[it.src];
           if (!im) { im = IMGS[it.src] = new Image(); im.src = it.src; }

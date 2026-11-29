@@ -6,7 +6,7 @@ import copy, json, math, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from params import *
-from shapely.geometry import Polygon, box as sbox
+from shapely.geometry import Point, Polygon, box as sbox
 CK = json.load(open(os.path.join(ROOT, 'exports', SLUG, SLUG + '-checks.json')))   # model.py's checks (it runs first; V3_VARIANT picks v3 or v3.2)
 UP_STOP = CK.get('up_stop_deg') or 10.0           # (none within the 20° scanned: the slider stops at 10° up)
 SWING_MAX = min(SWING_SLIDER, (CK.get('down_free_to_deg') or 20.0) - 3.0)   # the Swing slider: to the free swing, less 3°
@@ -64,6 +64,61 @@ def cushion_movement(st):
         if new.geom_type != 'Polygon': new = max(new.geoms, key=lambda g: g.area)
         k['points'] = poly_dots(new.simplify(0.005)); clipped.append(d['id'])
     return moved, clipped
+
+
+HOUR_DISC_AT, HOUR_DISC_R = (-10.4, 0.0), 9.5      # (set from the project in build(): the hour arbor's place, the disc's radius)
+
+
+def calibre_marks(st):
+    """v3.3's calibre, signed (Adam, 2026-11-28). The front marks sit in the two boxes he traced on the top plate (P3, P4: the labels a
+    skeleton display shows). The back is the main plate's untouched wrist face, for a clear caseback or a movement held in the hand. His
+    second pass ("a bit like a taylor swift fan's $13 tattoo collection... the perimeter is the appealing words, but they would be hidden
+    when in a case... perimeter around the worm window, or the bearings is what i meant"): his words ring the four bearings, a phrase to
+    each, in place of plain chaton rings; the calibre's name and its serial stay in his zones; the logo, the year and the studio line are
+    gone. Each mark is checked clear of every hole through that face and of the others."""
+    from shapely.geometry import Point, box as sb
+    sk = {k['id']: k for k in st['sketches']}
+    d1 = next(d for d in st['drawn'] if d['id'] == 'D1')
+    holes = []                                                            # what pierces the main plate's wrist face: bores, rods, taps, windows
+    for c in d1.get('cuts') or []:
+        if c.get('depth') is not None: continue
+        if c.get('at') and c.get('d'): holes.append(Point(*c['at']).buffer(c['d'] / 2, 48))
+        elif c.get('sketch') in sk: holes.append(Polygon([(q['u'], q['v']) for q in sk[c['sketch']]['points']]).buffer(0))
+    bores = {tuple(c['at']): c['d'] for c in d1['cuts'] if c.get('kind') == 'bearing' and c.get('fit') == 'bearing'}
+    F = '"Orbitron"'
+    CAP_RING, GAP = 0.65, 0.35                                            # the ring's letters, and their clearance from the bore
+    words = [((0.0, 5.36), 'IDEAS DESERVE PROTOTYPES'),                   # the second intermediate (top centre): the motto
+             ((0.0, -4.54), 'ZERO HZ · NO PAT. PENDING'),                 # the first intermediate (centre)
+             ((-10.4, 0.0), '5 BEARINGS · UNADJUSTED'),                   # the hour arbor (seen from the back: on the right)
+             ((8.9008, -8.8743), 'HAND SET · MAKER MADE · USA')]          # the transfer arbor (seen from the back: lower left)
+    tb = lambda x, y, w, cap: sb(x - w / 2, y - cap / 2, x + w / 2, y + cap / 2)   # a line of type's box (its width: maxw)
+    marks = []
+    for (x, y), text in words:
+        d = min(bores.items(), key=lambda kv: math.hypot(kv[0][0] - x, kv[0][1] - y))
+        (bx, by), bd = d
+        r = bd / 2 + GAP + CAP_RING / 2                                     # the letters' middle line
+        pts = [[round(bx + r * math.cos(math.radians(90 - a)), 4), round(by + r * math.sin(math.radians(90 - a)), 4)] for a in range(0, 360, 4)]   # from 12, clockwise
+        ring = Point(bx, by).buffer(r + CAP_RING / 2 + 0.05, 64).difference(Point(bx, by).buffer(r - CAP_RING / 2 - 0.05, 64))
+        marks.append(({'kind': 'pathtext', 'text': text + ' · ', 'pts': pts, 'cap': CAP_RING, 'font': F, 'weight': 600, 'fit': True}, ring, (bx, by)))
+    marks += [
+        ({'kind': 'text', 'text': 'BSPK', 'at': [-8.9, -6.9], 'cap': 1.7, 'font': F, 'weight': 700, 'maxw': 7.4}, tb(-8.9, -6.9, 7.4, 1.7), None),     # P5
+        ({'kind': 'text', 'text': 'No. 001', 'at': [-8.9, -9.1], 'cap': 0.8, 'font': F, 'weight': 600, 'maxw': 7.4}, tb(-8.9, -9.1, 7.4, 0.8), None)]   # (Adam: CALIBRE 01 -> No. 001, no POM)
+    report = []
+    for i, (it, shp, own) in enumerate(marks):                             # clear of every hole (a ring: of all but its own bore), and of each other
+        hs = [h for h in holes if not (own and h.contains(Point(*own)))]
+        hole_gap = min(shp.distance(h) for h in hs)
+        own_gap = min((shp.distance(h) for h in holes if own and h.contains(Point(*own))), default=None)
+        others = sum(1 for j, (m, s2, _) in enumerate(marks) if j != i and s2.intersects(shp))
+        report.append((it.get('text', it['kind'])[:26], round(hole_gap, 2), others) + ((round(own_gap, 2),) if own_gap is not None else ()))
+    bad = [r for r in report if r[1] < 0.2 or r[2]]
+    # the front (his third pass: "BSPK at the 12 oclock on the hour disc.. like 1mm distance from the disc... then maker made at 6 same
+    # distance"): each word follows the disc's round, its near edge 1.0 off the disc's rim; MAKER MADE read from inside, so it stands upright
+    hx, hy = HOUR_DISC_AT; R_DISC = HOUR_DISC_R; OFF = 1.0
+    circ = lambda r, a0: [[round(hx + r * math.cos(math.radians(a0 - a)), 4), round(hy + r * math.sin(math.radians(a0 - a)), 4)] for a in range(0, 360, 2)]
+    C_TOP, C_BOT = 1.0, 0.6
+    front = [{'kind': 'pathtext', 'text': 'BSPK', 'pts': circ(R_DISC + OFF + C_TOP / 2, 90), 'align': 'center', 'cap': C_TOP, 'font': F, 'weight': 700, 'spacing': 0.12},
+             {'kind': 'pathtext', 'text': 'MAKER MADE', 'pts': circ(R_DISC + OFF + C_BOT / 2, 270), 'align': 'center', 'ccw': True, 'cap': C_BOT, 'font': F, 'weight': 500, 'spacing': 0.08}]
+    return {'D5': {'face': 'top', 'items': front}, 'D1': {'face': 'bottom', 'items': [m for m, _, _ in marks]}}, report, bad
 
 
 def build():
@@ -156,6 +211,193 @@ def build():
         d1['cuts'].append({'id': 'h%d' % n_h, 'kind': 'pocket', 'name': 'Hour wheel window (the worm window mirrored; narrowed to keep 0.6 round the hour bearing)',
                            'sketch': 'K590', 'from': worm.get('from', 'back'), 'depth': worm.get('depth')})
         print('  v3.3: hour wheel window x %.2f..%.2f (%.1f wide)' % (win.bounds[0], win.bounds[2], win.bounds[2] - win.bounds[0]))
+        # Adam (P11-P16, 2026-11-28): the NE plate's window over the crown arbor wheel left 0.46-0.76 of wall at the plate's east edge, under
+        # the 0.6 the resolver keeps, so its arm came loose and hung 15 mm from its west end ("feels like a fragile part"). Simpler won ("a
+        # clean bridge between the two parts... your call on thickness and profile"): the window kept an even 1.2 in from the plate's edge all
+        # round, the width the arm already has, so the arm closes into a frame round the window again (corners rounded to the 0.5 cutter).
+        # The ring covers that strip in the case. And the transfer plate's sliver beside the minute bridge's well, thinner than 0.6 and so
+        # lowered to the well's floor (the ledge at P15), is trimmed away.
+        from shapely.ops import unary_union
+        def _largest(g): return g if g.geom_type == 'Polygon' else max(g.geoms, key=lambda q: q.area)
+        def _pieces(g): return [q for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])) if q.geom_type == 'Polygon' and q.area > 1e-3]
+        def _poly(kid): return Polygon([(q['u'], q['v']) for q in skd[kid]['points']]).buffer(0)
+        def _cut(d, start): return next(c for c in d['cuts'] if c.get('name', '').startswith(start))
+        def _dots(g, step=0.2, corner=35.0):
+            """an outline as sketch dots for a wall that shades as one curve (Adam, P46/P47: "wall surface looks like ridges"): resampled into
+            even 0.2 steps and lightly smoothed between its true corners (a turn sharper than `corner`), so the sim's wall shading (normals
+            blended within 35°) runs smooth instead of showing uneven flat facets"""
+            xy = list(g.exterior.simplify(0.01).coords)[:-1]
+            if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(xy, xy[1:] + xy[:1])) < 0: xy = xy[::-1]
+            n = len(xy)
+            def turn(i):
+                (ax, ay), (bx_, by_), (cx, cy) = xy[i - 1], xy[i], xy[(i + 1) % n]
+                a1, a2 = math.atan2(by_ - ay, bx_ - ax), math.atan2(cy - by_, cx - bx_)
+                return abs(math.degrees((a2 - a1 + math.pi) % (2 * math.pi) - math.pi))
+            cor = [i for i in range(n) if turn(i) > corner]
+            runs = [list(range(n)) + [0]] if not cor else [[(cor[k] + j) % n for j in range(((cor[(k + 1) % len(cor)] - cor[k]) % n or n) + 1)] for k in range(len(cor))]
+            out = []
+            for run in runs:
+                line = [xy[i] for i in run]
+                seg = [math.hypot(x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(line, line[1:])]; tot = sum(seg)
+                m = max(1, round(tot / step)); pts = []
+                for j in range(m):                                   # evenly along the run (its end is the next run's start)
+                    tgt, acc, k = tot * j / m, 0.0, 0
+                    while k < len(seg) - 1 and acc + seg[k] < tgt: acc += seg[k]; k += 1
+                    f = (tgt - acc) / seg[k] if seg[k] > 1e-12 else 0.0
+                    pts.append((line[k][0] + (line[k + 1][0] - line[k][0]) * f, line[k][1] + (line[k + 1][1] - line[k][1]) * f))
+                for _ in range(2):                                   # a light smoothing, the corners held
+                    pts = [pts[0]] + [(0.25 * pts[j - 1][0] + 0.5 * pts[j][0] + 0.25 * pts[j + 1][0], 0.25 * pts[j - 1][1] + 0.5 * pts[j][1] + 0.25 * pts[j + 1][1]) for j in range(1, len(pts) - 1)] + ([pts[-1]] if len(pts) > 1 else [])
+                for j, (x, y) in enumerate(pts): out.append({'u': round(x, 4), 'v': round(y, 4), 'smooth': False})   # (straight and even: a spline's 24 steps per dot snap to the resolver's grid as zigzags)
+            return out
+        def _set_cut(d, c, g):             # a cut's outline replaced; a cut that falls into pieces becomes one cut per piece
+            ps = sorted(_pieces(g.buffer(0)), key=lambda q: -q.area)
+            skd[c['sketch']]['points'] = _dots(ps[0])
+            for q in ps[1:]:
+                kn = 'K%d' % (max(int(k['id'][1:]) for k in st['sketches'] if k['id'][1:].isdigit()) + 1)
+                st['sketches'].append({'id': kn, 'name': skd[c['sketch']]['name'] + ' (piece)', 'plane': dict(skd[c['sketch']]['plane']), 'closed': True, 'points': _dots(q)})
+                skd[kn] = st['sketches'][-1]
+                hn = 'h%d' % (max(int(x['id'][1:]) for x in d['cuts'] if x['id'][1:].isdigit()) + 1)
+                d['cuts'].append({**{k: v for k, v in c.items() if k not in ('id', 'sketch')}, 'id': hn, 'sketch': kn})
+        def _set_outline(d, g): skd[d['sketch']]['points'] = _dots(_largest(g.buffer(0)))
+        def _near_smooth(g, at, r, rad):   # round g's corners (both ways) within r of a point, the rest as it is
+            zone = Point(*at).buffer(r, 64); sm = g.buffer(rad, 64).buffer(-2 * rad, 64).buffer(rad, 64)
+            return _largest(g.difference(zone).union(sm.intersection(zone)).buffer(0))
+        dd = {d['id']: d for d in st['drawn']}
+        d1, d2, d3, d4, d5, d7, d8 = (dd[k] for k in ('D1', 'D2', 'D3', 'D4', 'D5', 'D7', 'D8'))
+        pos = P['defaults']['pos']; ex, ey = pos['e']; bx, by = pos['b']; mx, my = pos['minute']
+        R_WHEEL, R_PINION, CLR_TURN = 5.82, 4.38, 0.3      # tips: the crown and transfer arbors' 18-tooth wheels, the minute pinion (m0.6); what turns keeps 0.3
+        wheel_e = Point(ex, ey).buffer(R_WHEEL + CLR_TURN, 64)
+        turning = unary_union([wheel_e, Point(bx, by).buffer(R_WHEEL + CLR_TURN, 64), Point(mx, my).buffer(R_PINION + CLR_TURN, 64)])
+        o1, o2, o3, o4, o5, o7, o8 = (_poly(d['sketch']) for d in (d1, d2, d3, d4, d5, d7, d8))
+
+        # (Adam's house cleaning, 2026-11-28: P17-P26 "found some mods... little well deserved house cleaning", then P27-P47 "a bunch more notes")
+        # P25/P26: two main-plate pockets met with floors 6 µm apart (the transfer pinion's 6.7437, the first intermediate wheel's 6.75): one floor
+        tp_, fw_ = _cut(d1, 'Transfer pinion'), _cut(d1, 'First intermediate wheel')
+        tp_['depth'] = fw_['depth'] = max(tp_['depth'], fw_['depth'])
+        # P23/P24: twelve "strips lowered into the floor" left in the secondary plate by an older pass read as dents: gone, and (P40-P42:
+        # "residual trace floating here?") their sketches with them
+        strips = [c for c in d2['cuts'] if c.get('name', '').startswith('Strip lowered')]; gone = {c['sketch'] for c in strips}
+        d2['cuts'] = [c for c in d2['cuts'] if c not in strips]
+        used = {x.get('sketch') for d in st['drawn'] for x in [d] + list(d.get('cuts') or [])}
+        st['sketches'] = [k for k in st['sketches'] if not (k['id'] in gone and k['id'] not in used)]; skd = {k['id']: k for k in st['sketches']}
+
+        # P34-P39 (Adam: "this wall originally followed a symetrical cut out... I liked that symetrical opening here over the crown and all
+        # these edits has lost that... there was a raised wall here before that matched the P38 profile"): Beta 2's own design. The NE
+        # plate's edge dips to a point at (19.4, +3.9) and rises to the movement's edge at +5.0; the transfer plate's corner mirrors it at
+        # -3.9 / -5.0, round the crown's stem. Both kept as drawn: the NE plate's tip without the bump an earlier pass gave it (P37), the
+        # transfer plate's corner standing at full height. Cut off from the plate's top by the minute bridge's well it stands as a 7 mm²
+        # island, which the resolver brings down under 40 mm²; this part's island size is 5, so the raised rim on its floor stands.
+        d3['towerA'] = 5.0
+        d2['towerA'] = 5.0       # (and the secondary plate's top showing in that opening, boxed in by the plates' recesses, the worm's window and the edge, stays at its height: P35 level with P36)
+
+        # P21/P22, P28-P30 (Adam: "this peninsula would cover this profile of the peninsula below it... not including p29's overhanging
+        # nothing part"): the NE plate's root covers the secondary plate's island below it (its top boxed in by pockets, which the resolver
+        # had lowered into a shelf), and no more; where it meets the arm the corner is filleted (P30: "dent in the wall here")
+        keep_off = unary_union([turning.difference(wheel_e), o5.buffer(0.2), o3.buffer(0.2), o7.buffer(0.2)])
+        top2 = o2
+        for c in d2['cuts']:
+            if c.get('name', '').startswith('Well for'): continue
+            if c.get('sketch') in skd: top2 = top2.difference(_poly(c['sketch']))
+            elif c.get('at') and c.get('d'): top2 = top2.difference(Point(*c['at']).buffer(c['d'] / 2, 32))
+        isl = [q for q in _pieces(top2) if q.distance(Point(8.4, 6.45)) < 0.05]
+        root = isl[0].intersection(sbox(6.0, 3.0, 10.6, 10.6)).difference(o4).difference(keep_off) if isl else Polygon()
+        joined = o4.union(root)
+        fill = joined.buffer(0.6, 64).buffer(-0.6, 64).difference(joined).intersection(root.buffer(1.2)) if not root.is_empty else Polygon()
+        o4n = _largest(joined.union(fill).intersection(o1).difference(keep_off).buffer(0))
+        whc = _cut(d4, 'Crown arbor wheel'); _set_cut(d4, whc, _poly(whc['sketch']).union(wheel_e.intersection(o4n.buffer(0.3))))
+
+        # P19 (Adam: "joined here at an angle instead of a smooth transitioned curve"): the window's edge kept at least 1.2 from the plate's
+        # edge by a smooth maximum of the wall it had and 1.2. P76 ("still looks like more of a break here rather than a continuous curve"):
+        # the first ease (a quadratic over 0.8 of wall) bent the edge from r 6 to r 2 and back within a millimetre, its bend starting and
+        # stopping at once; now the bend itself eases in and out (its rate a smoothstep, so the curve's bending has no jumps) over 2.0
+        # of wall. P27 ("there is still a sliver here"): where its edge ran within 0.3 of the wheel's pocket underneath, a thin lip of
+        # ceiling showed in its wall: there it runs out to the pocket's edge
+        wc = _cut(d4, 'Window over the crown arbor wheel'); w0 = _poly(wc['sketch'])
+        WALL, EASE = 1.2, 1.0
+        def _f(dist):
+            t = (dist - (WALL - EASE)) / (2 * EASE)
+            return WALL if t <= 0 else dist if t >= 1 else WALL + 2 * EASE * (t ** 3 - t ** 4 / 2)
+        ring, pts = o4n.exterior, []
+        for x, y in list(w0.exterior.segmentize(0.08).coords)[:-1]:
+            pp = Point(x, y); q = ring.interpolate(ring.project(pp)); dist = pp.distance(q); tt = _f(dist)
+            if dist > 1e-6 and tt > dist + 1e-9: x, y = q.x + (x - q.x) * tt / dist, q.y + (y - q.y) * tt / dist
+            pts.append((x, y))
+        w1 = _largest(Polygon(pts).buffer(0).intersection(w0))
+        pk = _poly(whc['sketch']); lip = pk.intersection(w1.buffer(0.3, 64)).difference(w1).intersection(o4n.buffer(-1.2, 64))
+        lip = unary_union([q for q in _pieces(lip) if q.area > 0.01])
+        w1 = _largest(w1.union(lip).buffer(0.05, 64).buffer(-0.05, 64).buffer(0)) if not lip.is_empty else w1
+        _set_cut(d4, wc, w1)
+
+        # P17 (Adam: "shouldnt this surface go up to the bottom of the minute bridge to support the minute bridge?"): the transfer plate grows
+        # under the bridge as its seat (5.86) wherever nothing turns beneath it; the bridge's well is the bridge plus its 0.1 fit (P43-P45 kept
+        # the hour bridge's the same way)
+        under = o7.buffer(0.1).difference(o3).difference(turning).difference(o4n.buffer(0.2)).difference(o5.buffer(0.2))
+        seat = unary_union([q for q in _pieces(under) if q.area > 0.5 and q.distance(o3) < 0.05])
+        o3n2 = _largest(o3.union(seat).buffer(0)) if not seat.is_empty else o3
+        # P64/P65 (Adam: "the surface of the transfer plate should follow the profile of secondary plate below it here... this height
+        # carried over onto the secondary plate matching the curve around the wheels relief. this is just a design thing"): within his
+        # trace the transfer plate's edge left the transfer wheel's clearance circle (r 6.12 round its arbor, the secondary plate's pocket
+        # wall) by up to 0.57 and the secondary plate showed in the gap. The plate now runs out to that circle there, at the bridge seat's
+        # height (5.86), so the pocket wall below and the plate's edge are one wall round the wheel
+        T64 = Polygon([(14.3099, -5.9481), (14.6227, -6.6074), (14.8501, -7.4719), (15.0072, -9.2805), (16.0303, -8.4295), (14.3384, -5.8564)]).buffer(0)
+        band = T64.buffer(0.5, 64).intersection(o2).difference(turning).difference(o3n2)
+        band = unary_union([q for q in _pieces(band) if q.area > 0.01 and q.distance(o3n2) < 0.01])
+        if not band.is_empty:
+            o3n2 = _largest(o3n2.union(o3n2.union(band).buffer(0.3, 64).buffer(-0.3, 64).intersection(band.buffer(0.5, 64))).difference(turning).buffer(0))
+        bm = _cut(d3, 'Well for the bm plate')
+        _set_cut(d3, bm, o7.buffer(0.1, 64).union(band.buffer(0.15, 64)).intersection(o3n2) if not band.is_empty else o7.buffer(0.1, 64).intersection(o3n2))
+
+        # P32/P31 (Adam: "really bad corner profile.. should be a smooth radius"; "this should match the radius above it"): the top plate's
+        # 88° corner at the second intermediate's pad rounded (R 0.8), and the main plate's well for it follows
+        o5n = _near_smooth(o5, (-6.91, 7.77), 1.6, 0.8)
+        # P20, P43-P45 (Adam: "shouldent this surface go up to support the hour bridge?"; "questionable edge profile"): under the hour bridge
+        # the lowered arms pocket comes back up to the bridge's seat, and the bridge's well is the bridge plus its 0.1 fit, so its edges are
+        # an even offset of the bridge
+        lifted = 0.0
+        for c in list(d5['cuts']):
+            if c.get('name', '').startswith('The arms and the second intermediate') and c.get('sketch') in skd:
+                g = _poly(c['sketch'])
+                if g.intersects(o8): lifted += g.intersection(o8.buffer(0.1)).area; _set_cut(d5, c, g.difference(o8.buffer(0.1, 64)))
+        _set_cut(d5, _cut(d5, 'Well for the bh plate'), o8.buffer(0.1, 64).intersection(o5n))
+
+        _set_outline(d3, o3n2); _set_outline(d4, o4n); _set_outline(d5, o5n)
+        # P18 (Adam: "a little step that should be congruent with the rest of the surface"), P33 ("bad corner profile"): each recess under a
+        # plate is that plate plus its 0.05 fit, smooth, so no recess floor shows past a plate
+        for dpart, start, plate in ((d2, 'Well for the ne plate', o4n), (d2, 'Well for the tp plate', o3n2), (d1, 'Well for the top plate', o5n)):
+            _set_cut(dpart, _cut(dpart, start), plate.buffer(0.05, 64))
+        # (The slivers the last round sank by hand, P24 and P31, are gone: they were sunk with mitred corners and dented the walls beside
+        # them, P48/P49. The resolver now lowers plate thinner than 0.6 on every floor alike, tools/plates/resolve.py step 5.)
+        # P58 (Adam, the fourth time: "why for the love of god wont you raise the surface of this ledge to match p59"; P10, P18, P35 before):
+        # where the NE plate's recess shows as a strip narrower than 1.0 (between the crown arbor wheel's pocket and the plate's edge),
+        # the secondary plate keeps its top (4.6) and the NE plate, milled from underneath anyway, takes a 0.325 relief over it instead
+        # (what stays up plus its 0.05 fit; P81: not a piece cut off from the rest of its top, which the resolver lowers as an island). P60/P66 ("some sort of stepped ledge thing", "another new ledge thing"): only what can stand
+        # stays up. Where the strip is narrower than the 0.6 wall the resolver keeps, it comes down to the pocket floor anyway, and a relief
+        # over it was a step over nothing (P66 at the strip's top end, P60 over a bit by the plate's root nobody asked to raise)
+        def _g(c): return _poly(c['sketch']) if c.get('sketch') in skd else Point(*c['at']).buffer(c['d'] / 2, 32)
+        wne = _cut(d2, 'Well for the ne plate'); W = o4n.buffer(0.05, 64)
+        deeper2 = unary_union([_g(c) for c in d2['cuts'] if c is not wne and not c.get('name', '').startswith('Well for')
+                               and (c.get('sketch') in skd or (c.get('at') and c.get('d'))) and (c.get('depth') is None or c['depth'] > wne['depth'])])
+        vis = W.intersection(o2).difference(deeper2)
+        strip = unary_union([q for q in _pieces(vis.difference(vis.buffer(-0.5, 64).buffer(0.5, 64))) if q.area >= 0.2])
+        if not strip.is_empty:              # what stands: the secondary plate's top there, opened by a little more than the resolver's 0.3
+            top_ = o2.difference(deeper2).difference(W.difference(strip.buffer(0.05, 64)))
+            stand = [q for q in _pieces(top_.buffer(-0.32, 64).buffer(0.32, 64)) if q.area >= 5.0]   # (P81: and not cut off from the rest of the top: the
+            strip = unary_union([q for q in _pieces(unary_union(stand).intersection(strip.buffer(0.05, 64))) if q.area >= 0.2]) if stand else Polygon()   # resolver lowers an island under 5 mm², and the relief hung over nothing)
+        n_strip = len(_pieces(strip)) if not strip.is_empty else 0
+        if n_strip:
+            _set_cut(d2, wne, W.difference(strip.buffer(0.05, 64)))
+            relief = strip.buffer(0.10, 64).intersection(o4n)
+            kn = 'K%d' % (max(int(k['id'][1:]) for k in st['sketches'] if k['id'][1:].isdigit()) + 1)
+            st['sketches'].append({'id': kn, 'name': "NE plate: relief over the secondary plate's top strip", 'plane': dict(skd[whc['sketch']]['plane']),
+                                   'closed': True, 'points': _dots(_largest(relief))}); skd[kn] = st['sketches'][-1]
+            rc_ = {'id': 'h%d' % (max(int(x['id'][1:]) for x in d4['cuts'] if x['id'][1:].isdigit()) + 1), 'kind': 'pocket',
+                   'name': "Relief over the secondary plate's top (where its recess would show as a strip under 1.0: P58)",
+                   'sketch': kn, 'from': 'front', 'depth': wne['depth']}
+            d4['cuts'].append(rc_); _set_cut(d4, rc_, relief)
+        print('  v3.3 cleaning: one floor under the transfer arbor; %d strips gone (and their sketches); the crown opening as drawn (transfer plate '
+              'island 5); NE plate root +%.1f mm2 (the island under it); window %.1f -> %.1f mm2 (eased, its lip gone); minute bridge seat +%.1f mm2; '
+              'hour bridge seat +%.1f mm2; top plate corner rounded; NE recess strips kept at the top: %d (%.1f mm2, the NE plate relieved over them)'
+              % (len(strips), o4n.area - o4.area, w0.area, w1.area, o3n2.area - o3.area, lifted, n_strip, strip.area if n_strip else 0.0))
         for d in st['drawn']:
             if d['id'] in cl: d['name'] = d['name'] + ' [v3.3: its outline the cushion\'s]'
     st['sketches'] += sks; st['drawn'] += parts
@@ -206,6 +448,13 @@ def build():
             {'kind': 'text', 'text': 'BSPK', 'at': [0.0, 11.4], 'cap': 1.5, 'font': '"Orbitron"', 'weight': 700},
             {'kind': 'text', 'text': 'HEMISTICH', 'at': [0.0, -11.4], 'cap': 0.9, 'font': '"Orbitron"', 'weight': 500},
             {'kind': 'text', 'text': '–', 'at': [0.0, 0.0], 'cap': 1.1, 'font': '"Orbitron"', 'weight': 500, 'maxw': 0.9}]}}}
+    if V33:   # the calibre signed: BSPK and MAKER MADE round the hour disc, the main plate's wrist face engraved (Adam, 2026-11-28)
+        global HOUR_DISC_AT, HOUR_DISC_R
+        HOUR_DISC_AT = tuple(P['defaults']['pos']['hour']); HOUR_DISC_R = P['defaults']['hands']['hour_disc']['length']
+        marks, rep, bad = calibre_marks(st)
+        P['decor']['engrave'].update(marks)
+        for r in rep: print('  mark %-26s holes %.2f  overlaps %d' % r[:3] + ('  own bore %.2f' % r[3] if len(r) > 3 else ''))
+        if bad: print('  ! marks too close:', bad)
     # ---- the generator's checks (tools/v3/model.py), shown in the sim's checks
     ck = CK
     sw = ck['lug_vs_case_by_swing_deg']; down = [float(a) for a, v in sw.items() if float(a) >= 0]
@@ -253,5 +502,25 @@ def resolve_flat(S):
 if __name__ == '__main__':
     S, rep = build()
     for ln in resolve_flat(S): print('  resolved', ln[:150])
+    # P61/P62 (Adam: "this wall doesnt match the wall above it. this is a ledge"): one wall across plates, on the resolved stack (a floor
+    # strip under 0.6 beside a plate's edge is cut down to the floor beside it), then those plates resolved again. The ring and the dial
+    # plate are the case's and swap with each other, so the calibre's walls don't follow them
+    import stackwall as SW, resolve as RS
+    # P80, P81 (Adam: "refer to photo": the NE plate's root over a slot, its arm's tip over the secondary plate's band end): the other way
+    # round too, a plate's underside sticking out past the plate under it by a sliver under 0.3 is trimmed back to the wall below. The two
+    # take three rounds together. Where two thin ends meet, each rounded by its own plate's resolver (P81's tip), they settle to a few
+    # hundredths, not to zero: a snap of one to the other, a shared end cut into both, and the band's end drawn into both pockets were each
+    # tried (2026-11-29) and each left new hooks and ledges elsewhere. Exact shared ends need a resolver that rounds stacked plates together
+    for rnd in range(3):                        # (both found on the same plates, then made together, so neither chases the other)
+        strips = SW.find(S, skip=('D17', 'D18')); found = SW.find_overhangs(S, skip=('D17', 'D18'))
+        if not strips and not found: break
+        for s in strips: print('  one wall: %s floor z %.3f beside %s at (%.2f, %.2f), %.3f mm², down to %s' % (s['L'], s['h'], '+'.join(s['ups']), s['at'][0], s['at'][1], s['area'], 'through' if s['through'] else 'z %.3f' % s['z']))
+        for s in found: print('  trimmed: %s past %s at (%.2f, %.2f), %.3f mm², %s' % (s['U'], '+'.join(s['Ls']), s['at'][0], s['at'][1], s['area'], 'through' if s.get('depth') is None else 'its cut beside, %.4f deep' % s['depth']))
+        for pid in sorted(SW.apply(S, strips) | SW.apply_overhangs(S, found)): print('  resolved again', RS.resolve_part(S, pid)['log'][:120])
+    import edgecheck as EC                      # (what Adam would pin as a bad radius, dent or ledge, counted per build; tapers aren't flaws)
+    for d in S['state']['drawn']:
+        if d.get('resolved'):
+            c = EC.summary(d); bad = {k: v for k, v in c.items() if k != 'taper'}
+            if bad: print('  edge check %s: %s' % (d['id'], ', '.join('%d %s' % (v, k) for k, v in sorted(bad.items()))))
     json.dump(S, open(os.path.join(PROJ, SLUG + '.json'), 'w'), indent=1)
     print(SLUG + ':', rep)
