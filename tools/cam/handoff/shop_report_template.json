@@ -1,0 +1,82 @@
+{
+  "_read_me": "Hudson fills this in at the machine and hands it back with the package. Claude reads it to make the final programs: measured numbers here override every default. Leave anything you didn't measure as null. Units: mm.",
+  "package": "hemistich-calibre-001",
+  "filled_by": "",
+  "date": "",
+  "material": "delrin",
+
+  "machine": {
+    "_how": "Makera Controller: type `version` in the console (MDI) for the firmware.",
+    "firmware": null,
+    "collet": "1/8\"",
+    "air_assist_fitted": false,
+    "chuck": {
+      "_how": "Measure with the Air Chuck Measurements page: https://claude.ai/artifact/DbkxRjW6Xj9WQw7owWpaxB (it saves as you type and Claude reads it). Offline: open air-chuck-measurements.html in this folder, then paste its 'Copy all as text' here, or fill these in by hand. The letters match the page's drawings. mm.",
+      "done_on_the_page": false,
+      "A1_jaw_position": null,
+      "B1_S1_closed": null, "B2_S1_open": null, "B3_S2_closed": null, "B4_S2_open": null, "B5_S3_closed": null, "B6_S3_open": null,
+      "C1_S1_depth": null, "C2_S2_depth": null,
+      "D1_headstock_edge_to_chuck_face": null,
+      "D2_headstock_edge_to_jaw_face": null,
+      "E1_chuck_body_diameter": null,
+      "E2_jaws_outside_on_3/8_rod": null, "E3_3/8_rod_holds": null,
+      "E4_jaws_outside_on_1/2_square": null, "E5_1/2_square_holds": null,
+      "F1_tailstock_tip_travel": null,
+      "F2_shortest_gap_jaws_to_tip": null,
+      "F3_longest_gap_jaws_to_tip": null,
+      "F4_tip_meets_centre": null,
+      "F5_tip_angle_deg": null,
+      "notes": ""
+    }
+  },
+
+  "stock": {
+    "_how": "Calipers at four corners of each piece; write the thinnest. Rod: across two directions; write the smaller.",
+    "1/16 sheet": {"thickness": null, "size": ""},
+    "1/8 sheet": {"thickness": null, "size": ""},
+    "3/8 plate (D1 blank)": {"thickness": null, "size": ""},
+    "3/8 rod (stem)": {"diameter": null, "length": null},
+    "3 mm brass rod (arbors)": {"diameter": null}
+  },
+
+  "tools": {
+    "_how": "For each bit you have: tick have, measure the cutting diameter with calipers on the shank side of the flutes, and the flute length (from the tip to where the flutes end). slot = the T number you'll load it as (any).",
+    "F3":  {"have": null, "d": 3.175, "flute": 17.0, "label": "1/8 in. single-flute flat end mill"},
+    "F2":  {"have": null, "d": 2.0,   "flute": 8.0,  "label": "2 mm flat end mill"},
+    "F1":  {"have": null, "d": 1.0,   "flute": 3.0,  "label": "1 mm flat end mill"},
+    "F05": {"have": null, "d": 0.5,   "flute": 5.0,  "label": "0.5 mm flat end mill"},
+    "V30": {"have": null, "tip": 0.1, "angle": 30.0, "label": "30 degree engraving V-bit, 0.1 mm tip"}
+  },
+
+  "feeds": {
+    "_how": "Only if a bit sounded wrong (screaming, chattering, melting chips): which bit, what you saw. Claude adjusts.",
+    "delrin": {}
+  },
+
+  "fits": {
+    "_how": "From the fit coupon (J00): for each row, the size that fit as described. Write the label printed next to it.",
+    "rod_press": {"want": "3 mm brass rod pushed in by hand press, doesn't turn", "chosen": null},
+    "rod_free": {"want": "3 mm rod turns freely with no shake", "chosen": null},
+    "bearing": {"want": "bearing pushes in with thumb pressure, stays put", "chosen": null},
+    "m16_tap": {"want": "M1.6 tap cuts a clean thread, screw holds", "chosen": null},
+    "m2_tap": {"want": "M2 tap cuts a clean thread, screw holds", "chosen": null},
+    "well": {"want": "a 1/16 plug drops into its well with no rattle", "chosen": null},
+    "backlash": {"want": "wheel and pinion turn smoothly without binding or clacking", "chosen": null}
+  },
+
+  "jobs": {
+    "_how": "After each job: done true/false, minutes it really took, anything to tell Claude (a broken bit, a part that came loose, a fit that's off).",
+    "J00": {"done": false, "minutes": null, "notes": ""},
+    "J01": {"done": false, "minutes": null, "notes": ""},
+    "J02": {"done": false, "minutes": null, "notes": ""},
+    "J03": {"done": false, "minutes": null, "notes": ""},
+    "J04": {"done": false, "minutes": null, "notes": ""},
+    "J05": {"done": false, "minutes": null, "notes": ""},
+    "J06": {"done": false, "minutes": null, "notes": ""},
+    "J07": {"done": false, "minutes": null, "notes": ""},
+    "J08": {"done": false, "minutes": null, "notes": ""}
+  },
+
+  "photos": "",
+  "anything_else": ""
+}

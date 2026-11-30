@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Offline copy of the claude.ai page "Air Chuck Measurements" (https://claude.ai/artifact/DbkxRjW6Xj9WQw7owWpaxB).
+     Opened from this folder it can't save: use "Copy all as text" and paste the numbers into shop_report.json, machine.chuck. -->
+<title>Air Chuck Measurements</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one shop-sheet column; each measurement is a numbered row beside the drawing that names it. */
+:root {
+  --paper: #f2f3ef; --card: #fbfbf8; --ink: #1c2226; --muted: #5d676d; --rule: #cfd4d0;
+  --dim: #1f5aa6; --mark: #b8670f; --field: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --text: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #14181b; --card: #1b2024; --ink: #e5e8e9; --muted: #9aa4aa; --rule: #343c41;
+  --dim: #7fb0f0; --mark: #f0a54a; --field: #101417; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #14181b; --card: #1b2024; --ink: #e5e8e9; --muted: #9aa4aa; --rule: #343c41;
+  --dim: #7fb0f0; --mark: #f0a54a; --field: #101417; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--text); margin: 0 }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px }
+header { display: flex; flex-direction: column; gap: 6px }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+h1 { font: 700 clamp(30px, 6vw, 44px)/1.02 var(--display); letter-spacing: .01em; margin: 0; text-wrap: balance }
+h2 { font: 700 24px/1.1 var(--display); margin: 0; text-wrap: balance; display: flex; gap: 10px; align-items: baseline }
+h2 .tag { font: 500 13px/1 var(--mono); color: var(--mark) }
+p { margin: 0; max-width: 66ch }
+.lede { color: var(--muted) }
+section { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px }
+.kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 18px; margin: 0; padding: 0; list-style: none }
+.kit li { padding-left: 14px; position: relative; min-width: 0 }
+.kit li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; background: var(--mark) }
+.fig { overflow-x: auto; border-top: 1px dashed var(--rule); border-bottom: 1px dashed var(--rule); padding-block: 8px }
+.fig svg { display: block; width: 100%; height: auto; min-width: 520px; max-width: 760px; margin: 0 auto; color: var(--ink) }
+.fig.sm svg { min-width: 300px; max-width: 420px }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px }
+.figs > div { min-width: 0 }
+.cap { font: 12px/1.4 var(--mono); color: var(--muted); text-align: center; margin-top: 4px }
+.rows { display: flex; flex-direction: column }
+.m { display: grid; grid-template-columns: 52px 1fr 150px; gap: 4px 12px; align-items: start; padding-block: 10px; border-top: 1px solid var(--rule) }
+.m:first-child { border-top: 0 }
+.id { font: 600 15px/1.9 var(--mono); color: var(--dim) }
+.m label { font-weight: 500; min-width: 0 }
+.m .why { grid-column: 2 / 3; color: var(--muted); font-size: 13px }
+.in { display: flex; align-items: center; gap: 6px; grid-row: 1 / 3; grid-column: 3 }
+.in input, .in select { width: 100%; font: 500 16px var(--mono); font-variant-numeric: tabular-nums; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--field); color: var(--ink) }
+.in span { font: 13px var(--mono); color: var(--muted) }
+.in input:focus, .in select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--dim); outline-offset: 1px }
+textarea { width: 100%; min-height: 90px; font: 14px/1.4 var(--text); padding: 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--field); color: var(--ink) }
+.note { border-left: 3px solid var(--mark); padding: 4px 0 4px 12px; font-size: 14px }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 66ch }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  background: var(--paper); border-bottom: 1px solid var(--rule); padding-block: 10px }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+#status { font: 13px var(--mono); color: var(--muted) }
+button { font: 600 14px var(--text); padding: 8px 14px; border-radius: 4px; border: 1px solid var(--dim); background: transparent; color: var(--dim); cursor: pointer }
+button:hover { background: color-mix(in srgb, var(--dim) 10%, transparent) }
+#copyOut { width: 100%; min-height: 0; font: 12px var(--mono) }
+svg .ln { fill: none; stroke: currentColor; stroke-width: 1.6 }
+svg .thin { fill: none; stroke: currentColor; stroke-width: 1; opacity: .55 }
+svg .fill { fill: color-mix(in srgb, currentColor 9%, transparent); stroke: currentColor; stroke-width: 1.6 }
+svg .stock { fill: color-mix(in srgb, var(--mark) 22%, transparent); stroke: var(--mark); stroke-width: 1.6 }
+svg .cl { stroke: currentColor; stroke-width: 1; stroke-dasharray: 10 4 2 4; opacity: .6; fill: none }
+svg .dm { stroke: var(--dim); stroke-width: 1.4; fill: none }
+svg .dt { fill: var(--dim); font: 600 13px var(--mono) }
+svg .lb { fill: currentColor; font: 12px var(--text) }
+svg .ref { stroke: var(--mark); stroke-width: 2; stroke-dasharray: 5 4; fill: none }
+svg .rt { fill: var(--mark); font: 600 12px var(--mono) }
+@media (max-width: 560px) {
+  .m { grid-template-columns: 44px 1fr; }
+  .in { grid-row: auto; grid-column: 1 / 3 }
+  .m .why { grid-column: 1 / 3 }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="currentColor" style="fill: var(--dim)"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Carvera Air · 4th axis · K02-50 4-jaw chuck</span>
+    <h1>Air Chuck Measurements</h1>
+    <p class="lede">What's published: the chuck is a SAN OU K02-50 (50 mm, M14×1 thread onto the headstock, four reversible jaws, tightened with the two wrenches in the box). Makera calls the two jaw positions standard (small stock) and reversed (large stock), and ships it reversed. Makera gives no grip range; seller listings for the same chuck say about 1–33 mm and 16–50 mm and don't agree on which way round. Nobody publishes the numbers the programs need most: where the jaws sit from the headstock's edge (D), how far they stick out (E), and the tailstock's gaps (F). Those are the ones to measure. Type each number as you go; the sheet saves itself.</p>
+  </header>
+
+  <div class="bar">
+    <span id="status">Connecting…</span>
+    <button type="button" id="copyBtn">Copy all as text</button>
+  </div>
+  <textarea id="copyOut" hidden readonly></textarea>
+
+  <section>
+    <h2>Before you start</h2>
+    <ul class="kit">
+      <li>Digital calipers with a depth rod, zeroed</li>
+      <li>A 6" steel rule or any straight edge</li>
+      <li>The two chuck wrenches from the module's box</li>
+      <li>A short piece of 3/8" delrin rod (the stem stock)</li>
+      <li>A short piece of 1/2" square stock, if you have one</li>
+      <li>Machine on and homed, nothing running, spindle parked away from the 4th axis</li>
+    </ul>
+    <p class="note">Don't turn the chuck by hand against the motor. Everything here is measured with the chuck where it sits. Open and close the jaws with the wrenches only, and stop at the end of travel: don't run the jaws out of their scroll.</p>
+    <p>All numbers in <b>mm</b>, two decimals. If a step doesn't exist on your jaws, leave its box empty.</p>
+  </section>
+
+  <section>
+    <h2>Name the parts <span class="tag">read once</span></h2>
+    <div class="figs">
+      <div>
+        <div class="fig sm">
+          <svg viewBox="0 0 320 320" role="img" aria-label="Chuck seen from the tailstock side: four jaws numbered 1 to 4, each with stepped gripping faces S1, S2, S3, and the measurement B across opposite jaws.">
+            <circle class="fill" cx="160" cy="160" r="128"/>
+            <circle class="thin" cx="160" cy="160" r="9"/>
+            <!-- jaws: top (1), right (2), bottom (3), left (4); steps at r 34/58/82/110 -->
+            <g>
+              <rect class="fill" x="147" y="50" width="26" height="76"/>
+              <line class="ln" x1="147" y1="78" x2="173" y2="78"/><line class="ln" x1="147" y1="102" x2="173" y2="102"/>
+              <text class="lb" x="178" y="122">S1</text><text class="lb" x="178" y="98">S2</text><text class="lb" x="178" y="74">S3</text>
+              <text class="dt" x="155" y="44">1</text>
+            </g>
+            <g>
+              <rect class="fill" x="194" y="147" width="76" height="26"/>
+              <line class="ln" x1="218" y1="147" x2="218" y2="173"/><line class="ln" x1="242" y1="147" x2="242" y2="173"/>
+              <text class="dt" x="276" y="165">2</text>
+            </g>
+            <g>
+              <rect class="fill" x="147" y="194" width="26" height="76"/>
+              <line class="ln" x1="147" y1="218" x2="173" y2="218"/><line class="ln" x1="147" y1="242" x2="173" y2="242"/>
+              <text class="dt" x="155" y="290">3</text>
+            </g>
+            <g>
+              <rect class="fill" x="50" y="147" width="76" height="26"/>
+              <line class="ln" x1="78" y1="147" x2="78" y2="173"/><line class="ln" x1="102" y1="147" x2="102" y2="173"/>
+              <text class="dt" x="34" y="165">4</text>
+            </g>
+            <!-- B across 4 and 2 at their step-1 faces -->
+            <line class="dm" x1="128" y1="190" x2="192" y2="190" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <text class="dt" x="142" y="206">B</text>
+            <line class="thin" x1="126" y1="173" x2="126" y2="196"/><line class="thin" x1="194" y1="173" x2="194" y2="196"/>
+          </svg>
+        </div>
+        <p class="cap">Fig. 1 · Chuck face, seen from the tailstock. Measure B across opposite jaws.</p>
+      </div>
+      <div>
+        <div class="fig sm">
+          <svg viewBox="0 0 320 240" role="img" aria-label="One jaw seen from the side: stepped faces S1 nearest the centre line at the front, S2 and S3 further out and further back, with depths C1 and C2 along the axis.">
+            <line class="cl" x1="10" y1="206" x2="310" y2="206"/>
+            <text class="lb" x="14" y="224">centre line</text>
+            <!-- chuck body at left -->
+            <rect class="fill" x="20" y="20" width="60" height="180"/>
+            <text class="lb" x="24" y="14">chuck body</text>
+            <!-- stepped jaw: front face at x=260 -->
+            <path class="fill" d="M80 40 H200 V100 H230 V140 H260 V176 H80 Z"/>
+            <text class="lb" x="236" y="194">S1</text><text class="lb" x="206" y="158">S2</text><text class="lb" x="176" y="118">S3</text>
+            <text class="lb" x="266" y="160">jaw front face</text>
+            <!-- C1, C2 -->
+            <line class="dm" x1="230" y1="130" x2="260" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <text class="dt" x="233" y="124">C1</text>
+            <line class="dm" x1="200" y1="90" x2="260" y2="90" marker-start="url(#ar)" marker-end="url(#ar)"/>
+            <text class="dt" x="214" y="84">C2</text>
+            <line class="thin" x1="260" y1="80" x2="260" y2="176"/>
+          </svg>
+        </div>
+        <p class="cap">Fig. 2 · One jaw from the side. S1 is the face nearest the centre.</p>
+      </div>
+    </div>
+    <p>Each jaw has stepped gripping faces. <b>S1</b> is the step nearest the centre, at the front: it grips the smallest stock. <b>S2</b> and <b>S3</b> step out and back. The jaws are numbered 1 to 4 on the chuck (or by their slots); if yours aren't marked, number them clockwise with a sharpie, starting at the top.</p>
+  </section>
+
+  <section>
+    <h2>A · Which jaws are in</h2>
+    <p>The jaws reverse. One way round, the steps face the centre and hold small stock. The other way round, they face out and hold big stock (or grip inside a bore).</p>
+    <div class="rows">
+      <div class="m"><span class="id">A1</span><label for="A1">How are the jaws installed right now?</label>
+        <div class="in"><select id="A1" data-k="A1"><option value="">Choose…</option><option>Standard: steps toward the centre (small stock)</option><option>Reversed: steps facing out (large stock, as shipped)</option><option>Not sure</option></select></div>
+        <p class="why">The stem is 3/8" rod (9.5) and the case handles are 1/2" square, so we'll want the standard (small-stock) way round. Makera ships it reversed, so yours is probably the other way: measure it as it is, and Claude will say whether to swap the jaws (the community guide "4th Axis Chuck Basics" shows how).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>B · Grip range <span class="tag">optional</span></h2>
+    <p>Seller listings put this chuck at roughly 1–33 mm one way round and 16–50 mm the other. Our stock is well inside that, so skip this section if you're short of time. It's worth a minute only to settle which numbers are true for yours.</p>
+    <ol class="steps">
+      <li>Close the jaws all the way with the wrenches (snug, not cranked).</li>
+      <li>Measure across jaw 2 and jaw 4 at the step named (Fig. 1). Use the calipers' small inside jaws for an open chuck, the outside jaws if the step faces out.</li>
+      <li>Open the jaws until they stop moving outward, then measure the same step again.</li>
+    </ol>
+    <div class="rows">
+      <div class="m"><span class="id">B1</span><label for="B1">S1, jaws fully closed</label><div class="in"><input id="B1" data-k="B1" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">Smallest rod it can hold. Often 0 to 2.</p></div>
+      <div class="m"><span class="id">B2</span><label for="B2">S1, jaws fully open</label><div class="in"><input id="B2" data-k="B2" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">Largest stock on the first step.</p></div>
+      <div class="m"><span class="id">B3</span><label for="B3">S2, jaws fully closed</label><div class="in"><input id="B3" data-k="B3" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+      <div class="m"><span class="id">B4</span><label for="B4">S2, jaws fully open</label><div class="in"><input id="B4" data-k="B4" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+      <div class="m"><span class="id">B5</span><label for="B5">S3, jaws fully closed</label><div class="in"><input id="B5" data-k="B5" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">Leave empty if there's no third step.</p></div>
+      <div class="m"><span class="id">B6</span><label for="B6">S3, jaws fully open</label><div class="in"><input id="B6" data-k="B6" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>C · How deep each step grips</h2>
+    <p>With the jaws open a little, put the calipers' depth rod against the jaw's front face and run it down to the next shoulder (Fig. 2).</p>
+    <div class="rows">
+      <div class="m"><span class="id">C1</span><label for="C1">S1 depth: front face to the S2 shoulder</label><div class="in"><input id="C1" data-k="C1" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">How much of the stock the first step actually holds. It sets the shortest handle a part can have.</p></div>
+      <div class="m"><span class="id">C2</span><label for="C2">S2 depth: front face to the S3 shoulder</label><div class="in"><input id="C2" data-k="C2" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>D · Where the jaws sit along X</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 300" role="img" aria-label="The 4th axis from the front: headstock at left with its right edge as the X reference, chuck, jaws, stock, and the tailstock at right. Dimensions D1 and D2 run from the headstock edge to the chuck face and the jaw front face; F2 and F3 run from the jaw front face to the tailstock tip; E1 is the chuck body diameter.">
+        <line class="thin" x1="10" y1="262" x2="670" y2="262"/>
+        <text class="lb" x="14" y="280">4th-axis base plate</text>
+        <line class="cl" x1="20" y1="150" x2="660" y2="150"/>
+        <!-- headstock -->
+        <rect class="fill" x="30" y="62" width="110" height="200"/>
+        <text class="lb" x="52" y="166">headstock</text>
+        <line class="ref" x1="140" y1="30" x2="140" y2="262"/>
+        <text class="rt" x="96" y="24">X reference</text>
+        <!-- chuck body -->
+        <rect class="fill" x="140" y="82" width="34" height="136"/>
+        <!-- jaws -->
+        <path class="fill" d="M174 92 H196 V122 H206 V138 H214 V138 H174 Z"/>
+        <path class="fill" d="M174 208 H196 V178 H206 V162 H214 V162 H174 Z"/>
+        <!-- stock -->
+        <rect class="stock" x="198" y="139" width="300" height="22"/>
+        <text class="lb" x="300" y="132">stock</text>
+        <!-- tailstock -->
+        <path class="fill" d="M498 150 L530 136 V164 Z"/>
+        <rect class="fill" x="530" y="100" width="34" height="100"/>
+        <rect class="fill" x="564" y="80" width="84" height="182"/>
+        <text class="lb" x="574" y="174">tailstock</text>
+        <circle class="ln" cx="606" cy="110" r="10"/><text class="lb" x="590" y="74">knob</text>
+        <!-- D1, D2 -->
+        <line class="dm" x1="140" y1="48" x2="174" y2="48" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="dt" x="146" y="42">D1</text>
+        <line class="thin" x1="174" y1="44" x2="174" y2="82"/>
+        <line class="dm" x1="140" y1="236" x2="214" y2="236" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="dt" x="162" y="252">D2</text>
+        <line class="thin" x1="214" y1="162" x2="214" y2="240"/>
+        <!-- E1 -->
+        <line class="dm" x1="120" y1="82" x2="120" y2="218" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <line class="thin" x1="116" y1="82" x2="140" y2="82"/><line class="thin" x1="116" y1="218" x2="140" y2="218"/>
+        <text class="dt" x="96" y="104">E1</text>
+        <!-- F gap -->
+        <line class="dm" x1="214" y1="196" x2="498" y2="196" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <line class="thin" x1="498" y1="152" x2="498" y2="200"/>
+        <text class="dt" x="318" y="214">F2 / F3</text>
+        <!-- F1 -->
+        <line class="dm" x1="500" y1="112" x2="530" y2="112" marker-start="url(#ar)" marker-end="url(#ar)"/>
+        <text class="dt" x="502" y="104">F1</text>
+      </svg>
+    </div>
+    <p class="cap">Fig. 3 · The 4th axis from the front. Every X position in a program is measured from the headstock's right edge.</p>
+    <p>Makera sets the 4th axis's X zero from the <b>headstock's right edge</b>. Hold the steel rule flat against the jaws' front faces, then measure from the headstock's edge to the rule. Do the same for the chuck body's face.</p>
+    <div class="rows">
+      <div class="m"><span class="id">D1</span><label for="D1">Headstock's right edge to the chuck body's front face</label><div class="in"><input id="D1" data-k="D1" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+      <div class="m"><span class="id">D2</span><label for="D2">Headstock's right edge to the jaws' front face</label><div class="in"><input id="D2" data-k="D2" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">The most important number here. The programs keep the cutter at least 2 mm clear of the jaws, so this has to be right.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>E · How big the chuck is</h2>
+    <div class="rows">
+      <div class="m"><span class="id">E1</span><label for="E1">Chuck body's outside diameter</label><div class="in"><input id="E1" data-k="E1" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">Outside jaws of the calipers across the round body.</p></div>
+      <div class="m"><span class="id">E2</span><label for="E2">Jaws gripping the 3/8" rod: across the outside of jaws 2 and 4</label><div class="in"><input id="E2" data-k="E2" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">How far the jaws stick out while holding the stem stock: the cutter's no-go zone.</p></div>
+      <div class="m"><span class="id">E3</span><label for="E3">Does the 3/8" rod hold firmly? Pull and twist it by hand.</label><div class="in"><select id="E3" data-k="E3"><option value="">Choose…</option><option>Yes, solid</option><option>Slips or wobbles</option><option>Couldn't grip it</option></select></div><p class="why"></p></div>
+      <div class="m"><span class="id">E4</span><label for="E4">Jaws gripping 1/2" square on its flats: across the outside of jaws 2 and 4</label><div class="in"><input id="E4" data-k="E4" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">Skip if you have no 1/2" square handy.</p></div>
+      <div class="m"><span class="id">E5</span><label for="E5">Does the 1/2" square hold firmly?</label><div class="in"><select id="E5" data-k="E5"><option value="">Choose…</option><option>Yes, solid</option><option>Slips or wobbles</option><option>Didn't try</option></select></div><p class="why"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>F · The tailstock</h2>
+    <ol class="steps">
+      <li>Loosen the tailstock's locking screw (A) and turn the knob to see how far the tip travels.</li>
+      <li>Loosen the two fixing screws (B) to slide the whole tailstock along the base.</li>
+      <li>Measure from the jaws' front face to the very point of the tip (Fig. 3).</li>
+    </ol>
+    <div class="rows">
+      <div class="m"><span class="id">F1</span><label for="F1">Tip travel: knob all the way in, then all the way out</label><div class="in"><input id="F1" data-k="F1" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why"></p></div>
+      <div class="m"><span class="id">F2</span><label for="F2">Shortest gap: tailstock slid closest, tip all the way out</label><div class="in"><input id="F2" data-k="F2" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">The shortest part we can hold between the jaws and the tip.</p></div>
+      <div class="m"><span class="id">F3</span><label for="F3">Longest gap: tailstock slid farthest, tip all the way in</label><div class="in"><input id="F3" data-k="F3" type="text" inputmode="decimal" placeholder="0.00"><span>mm</span></div><p class="why">The longest stock that fits between centres.</p></div>
+      <div class="m"><span class="id">F4</span><label for="F4">Does the tip point meet the jaws' centre? Close the jaws, bring the tip up close, and look.</label><div class="in"><select id="F4" data-k="F4"><option value="">Choose…</option><option>Dead on</option><option>Off by about half a mm</option><option>Off by 1 mm or more</option></select></div><p class="why">If it's off, the tip pushes the stock sideways. We'd drill the centre hole on the machine instead of by hand.</p></div>
+      <div class="m"><span class="id">F5</span><label for="F5">Tip angle, if it's marked (60° is usual)</label><div class="in"><input id="F5" data-k="F5" type="text" inputmode="decimal" placeholder="60"><span>deg</span></div><p class="why"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>G · The machine</h2>
+    <div class="rows">
+      <div class="m"><span class="id">G1</span><label for="G1">Firmware version: in Makera Controller, type <code>version</code> in the console (MDI) and copy what it answers</label><div class="in"><input id="G1" data-k="G1" type="text" placeholder="e.g. 1.0.x"></div><p class="why">Tells Claude which G-codes your firmware takes.</p></div>
+      <div class="m"><span class="id">G2</span><label for="G2">Collet in the spindle</label><div class="in"><select id="G2" data-k="G2"><option value="">Choose…</option><option>1/8" (3.175, as shipped)</option><option>4 mm</option><option>6 mm</option><option>1/4"</option></select></div><p class="why"></p></div>
+    </div>
+    <label for="NOTES"><b>Notes</b>: anything odd, a jaw that sticks, a photo you sent separately</label>
+    <textarea id="NOTES" data-k="NOTES" placeholder="e.g. jaw 3 drags near the end of travel"></textarea>
+  </section>
+
+  <p class="lede">When you're done, tell Claude "chuck measured". Claude reads this sheet directly. If the status bar says saving is off, tap <b>Copy all as text</b> and paste it into the chat instead.</p>
+</div>
+
+<script>
+(function () {
+  const fields = Array.from(document.querySelectorAll('[data-k]'));
+  const statusEl = document.getElementById('status');
+  const setStatus = (t) => { statusEl.textContent = t; };
+  let ref = null, writing = false, pending = false, timer = null, canWrite = true;
+
+  const collect = () => { const v = {}; fields.forEach((el) => { v[el.dataset.k] = el.value.trim(); }); return v; };
+  const fill = (v) => fields.forEach((el) => {
+    if (document.activeElement === el) return;
+    const x = v[el.dataset.k];
+    if (typeof x === 'string' && el.value !== x) el.value = x;
+  });
+
+  async function save() {
+    if (!ref || !canWrite) return;
+    if (writing) { pending = true; return; }
+    writing = true; setStatus('Saving…');
+    try {
+      await ref.set({ values: collect(), updatedAt: new Date().toISOString() });
+      setStatus('Saved');
+    } catch (e) {
+      if (e && e.code === 'invalid_argument') { canWrite = false; setStatus('This view can read but not save. Use Copy all as text.'); }
+      else setStatus('Not saved yet. It will try again when you type.');
+    }
+    writing = false;
+    if (pending) { pending = false; save(); }
+  }
+
+  const onEdit = (e) => {
+    if (!e.target.dataset || !e.target.dataset.k) return;
+    clearTimeout(timer);
+    if (ref && canWrite) { setStatus('Unsaved changes'); timer = setTimeout(save, 700); }
+  };
+  document.addEventListener('input', onEdit);
+  document.addEventListener('change', onEdit);
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const lines = fields.map((el) => {
+      const lab = document.querySelector('label[for="' + el.id + '"]');
+      return el.dataset.k + ' (' + (lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '') + '): ' + (el.value.trim() || '—');
+    });
+    const text = 'Air chuck measurements\n' + lines.join('\n');
+    const out = document.getElementById('copyOut');
+    const fallback = () => { out.hidden = false; out.value = text; out.style.minHeight = '220px'; out.focus(); out.select(); setStatus('Selected below: copy it with your keyboard or long-press.'); };
+    try {
+      navigator.clipboard.writeText(text).then(() => setStatus('Copied. Paste it into the chat.'), fallback);
+    } catch (e) { fallback(); }
+  });
+
+  (async () => {
+    const use = window.claude && window.claude.use;
+    const db = use ? await window.claude.use('db') : null;
+    if (!db) { setStatus('Saving is off in this view. Use Copy all as text when done.'); return; }
+    ref = db.doc('sheets/chuck');
+    const slow = setTimeout(() => setStatus("Can't reach the saved sheet yet. Keep typing; it saves when it connects."), 10000);
+    ref.onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      if (snap.exists) {
+        const d = snap.data() || {};
+        fill(d.values || {});
+        if (!writing && d.updatedAt && !snap.metadata.hasPendingWrites) setStatus('Saved ' + new Date(d.updatedAt).toLocaleString());
+      } else if (!snap.metadata.fromCache) {
+        setStatus('Nothing saved yet. Start typing; it saves as you go.');
+      }
+    }, (e) => { clearTimeout(slow); setStatus('Saving stopped (' + e.code + '). Use Copy all as text.'); });
+  })();
+})();
+</script>
+
+</html>

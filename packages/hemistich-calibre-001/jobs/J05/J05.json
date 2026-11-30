@@ -1,0 +1,27 @@
+{
+ "job": "J05",
+ "tools": [
+  {
+   "T": 1,
+   "label": "1/8\" (3.175) single-flute flat end mill, 17 mm flute",
+   "rpm": 10000,
+   "feed": 1000,
+   "minutes": 0.3643061712058745,
+   "moves": 1142
+  },
+  {
+   "T": 2,
+   "label": "30\u00b0 engraving V-bit, 0.1 mm tip",
+   "rpm": 12000,
+   "feed": 600,
+   "minutes": 3.5634825451319743,
+   "moves": 6448
+  }
+ ],
+ "minutes": 3.9,
+ "notes": [
+  "font: /System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
+ ],
+ "nc_lines": 7068,
+ "sim": {}
+}

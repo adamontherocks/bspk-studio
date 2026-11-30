@@ -1,0 +1,231 @@
+{
+ "job": "J06",
+ "notes": [],
+ "unreached": [
+  {
+   "where": "inside",
+   "depth": 5.25,
+   "mm2": 0.0203,
+   "at": [
+    60.69,
+    30.17
+   ]
+  },
+  {
+   "where": "inside",
+   "depth": 5.55,
+   "mm2": 0.0203,
+   "at": [
+    60.69,
+    30.17
+   ]
+  },
+  {
+   "where": "inside",
+   "depth": 6.388,
+   "mm2": 0.0203,
+   "at": [
+    60.69,
+    30.17
+   ]
+  },
+  {
+   "where": "inside",
+   "depth": 8.925,
+   "mm2": 0.3923,
+   "at": [
+    23.12,
+    32.76
+   ]
+  },
+  {
+   "where": "inside",
+   "depth": 9.525,
+   "mm2": 0.9908,
+   "at": [
+    19.88,
+    25.38
+   ]
+  },
+  {
+   "where": "inside",
+   "depth": 9.625,
+   "mm2": 0.9908,
+   "at": [
+    19.88,
+    25.38
+   ]
+  },
+  {
+   "where": "outside",
+   "depth": 9.525,
+   "mm2": 0.8747,
+   "at": [
+    22.49,
+    44.0
+   ]
+  },
+  {
+   "where": "outside",
+   "depth": 9.625,
+   "mm2": 0.8747,
+   "at": [
+    22.49,
+    44.0
+   ]
+  }
+ ],
+ "pilots": [
+  {
+   "part": "D1",
+   "at": [
+    38.0,
+    15.6
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    43.45,
+    42.33
+   ],
+   "d": 1.25,
+   "milled_to": 9.24,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    48.41,
+    42.51
+   ],
+   "d": 1.25,
+   "milled_to": 9.24,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    22.44,
+    16.74
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    31.7,
+    42.25
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    32.2,
+    15.75
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    20.22,
+    40.09
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    56.89,
+    20.51
+   ],
+   "d": 1.6,
+   "milled_to": 9.24,
+   "needs": 9.62,
+   "tool": "F05"
+  },
+  {
+   "part": "D1",
+   "at": [
+    19.11,
+    20.51
+   ],
+   "d": 1.6,
+   "milled_to": 6.39,
+   "needs": 9.62,
+   "tool": "F05"
+  }
+ ],
+ "tab_nubs": [
+  {
+   "where": "outside",
+   "depth": 9.525,
+   "mm2": 0.8432
+  },
+  {
+   "where": "outside",
+   "depth": 9.625,
+   "mm2": 0.8432
+  }
+ ],
+ "tools": [
+  {
+   "T": 1,
+   "label": "1/8\" (3.175) single-flute flat end mill, 17 mm flute",
+   "rpm": 10000,
+   "feed": 1000,
+   "minutes": 24.338559128940172,
+   "moves": 58804
+  },
+  {
+   "T": 2,
+   "label": "2 mm flat end mill, 8 mm flute",
+   "rpm": 10000,
+   "feed": 1000,
+   "minutes": 5.368576926174109,
+   "moves": 14354
+  },
+  {
+   "T": 3,
+   "label": "1 mm flat end mill, 3 mm flute",
+   "rpm": 10000,
+   "feed": 900,
+   "minutes": 1.4653289475314715,
+   "moves": 3926
+  },
+  {
+   "T": 4,
+   "label": "0.5 mm flat end mill, 5 mm flute",
+   "rpm": 12000,
+   "feed": 400,
+   "minutes": 9.59615362505075,
+   "moves": 27014
+  }
+ ],
+ "minutes": 40.8,
+ "nc_lines": 104173,
+ "build_s": 19.6,
+ "sim": {},
+ "sim_s": 39.3,
+ "stock_after": "J06-sim.png"
+}

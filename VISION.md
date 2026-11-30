@@ -1484,6 +1484,39 @@ A case for Adam's GFL-2826 "faux centre tourbillon", a bought movement with its 
   - **Backup:** `scenes/autosave-before-v417-20261129-223637.json` (v4.16, P1–P10).
 - **Lesson:** when a render and Adam's own lines disagree, his lines win. A trace he draws in the sim, read back through his camera, beats Claude's reading of an AI render. The render's physics may not even be possible: at the movement's height, it would be about 1.4× too tall.
 
+### Production package · HEMISTICH calibre No. 001 (started 2026-11-30)
+
+Adam: "we are gonna start with the calibre, including all the flips, and the jig parts for the flip... everything hudson will need to hand this back to you... think like a 40 year veteran machinist handing this off to a kid making lego models", delrin first, then brass. The calibre is v3.3's cushion Beta 2 (the H-88 STEP zip of 2026-11-25 carries the old octagonal Beta 2). The case is a second package.
+
+- **The machine, checked first** (Makera wiki, read with the browser because it renders with JavaScript; MakeraCAM's GitHub releases; the community firmware docs):
+  - MakeraCAM's 4-axis work is relief only through v0.2.1.9 (April 2026). There is no locked-angle pocketing.
+  - The Air's 4th-axis module includes a tailstock.
+  - The K02-50 chuck's grip range is unpublished. Adam is measuring it on a page that saves his numbers for Claude (claude.ai artifact "Air Chuck Measurements").
+  - The controller runs `.nc` G-code and takes A words. G20 halts the machine. There are no canned drilling cycles, and M600 pauses.
+- **Claude makes the G-code** (Adam: "ive had the best results with you running the scripts... build it for you"). The library is `tools/cam/`:
+  - `tooling`: Makera's speeds and feeds.
+  - `paths`: climb milling, ramped entries, tabs, helical holes, V-carving.
+  - `post`: the Air's dialect.
+  - `sim`: a height-map simulator. It catches rapids through material, the 1/8" shank rubbing where a short flute can't reach, cuts too deep into the fixture, and pins or screw heads in the path. It also compares the cut with the part's floors.
+  - `parts`: plates via the exporter's plan; gears via the gear resolver with the sim's own `gearSpec()` numbers.
+  - `clearing`: insides first with every bit, largest first, each smaller one cutting only what's left; holes from their local floor; outsides last, down to the tabs.
+  - `engrave`: the sim's exact text layout, V-carved along each letter's medial axis.
+  - `job`, `sheets`, `calibre`.
+- **Workholding:**
+  - J01 makes an MDF fixture plate at Anchor 1. It is faced flat, and every job's 1/8" dowel-pin holes and screw pilots are cut in place.
+  - Blanks are screwed through their waste. The first op drills those holes under top clamps, then pauses.
+  - D1 flips on two pins symmetric about its centre line, turned over left to right (J05: engrave the wrist face; J06: everything else).
+- **What the checks found and fixed:**
+  - A 1 mm bit with a 3 mm flute can't cut through 1/8".
+  - Holes now start at the pocket floor they open from.
+  - Pocket wedges thinner than any bit are cut from the outside scrap trench.
+  - The trench is sized to its biggest bit; this took J06 from 166 to 41 minutes.
+  - A plate's outline now comes from the same bands as its pockets; this removed a micron hairline round every edge.
+- **Open:**
+  - The Orbitron font file (a stand-in is in use until Adam OKs the download).
+  - The hour window's bottom corners come out R1.0 instead of R0.25 (Adam to decide).
+  - Still to build: J00 (the coupon), J02–J04 (sheets and discs), J07 (the stem on the 4th axis), J08 (the assembly jigs), the manual, and the zip.
+
 ### Files
 
 - `sim/index.html` — the editable watch train (the clock beta), plus pins, part records, autosave, scene files, the report, label padlocks and the quick-edit box. ~2,400 lines.
