@@ -1,0 +1,264 @@
+{
+ "format": "bspk-studio-scene",
+ "version": 3,
+ "savedAt": "2026-11-29T22:37:31",
+ "state": {
+  "pos": {},
+  "sketches": [],
+  "drawn": [
+   {
+    "id": "D1",
+    "name": "Back (delrin): the band under the head, 35 wide and flush with it, 3.0 thick. Its underside is two arcs meeting level at a peak: R 121 toward 6 and R 30 toward 12 (Adam's P14). Its bottom corners, the nose's too, rounded R 2.5, one curve with the head; the wheel wells cut through it; four countersunk screws up into the head",
+    "mesh": {
+     "src": "projects/assets/v4/back.stl?v=26"
+    }
+   },
+   {
+    "id": "D2",
+    "name": "Frame (delrin): the head's body, 35 wide and 58.4 long. At 6 a nose between the lugs (Adam's P16, P17): its front leaning in 11.8\u00b0 toward the wrist, its corners angled back and rounded R 1.2; at 12 an upright end. The movement's room in its middle; a wheel well each side of each end, where the 7.0 lug arms swing on screws 4.0 in from the ends; a side panel set into each side; the crown comes with the movement",
+    "mesh": {
+     "src": "projects/assets/v4/frame.stl?v=26"
+    }
+   },
+   {
+    "id": "D3",
+    "name": "Bezel (delrin): the crystal's frame and the case's top: 13.4\u00b0 up to a peak 22.65 high, 29\u00b0 down off 12, the top corners rounded R 2.0; its 12 cap 3.0 under the 12 slope; toward 6 its seam leaves the crystal's plane and crosses the nose's front 0.2 under its top round. Four jewel screws hold it and the crystal down",
+    "mesh": {
+     "src": "projects/assets/v4/bezel.stl?v=26"
+    }
+   },
+   {
+    "id": "D4",
+    "name": "Crystal (1/16\" acrylic, 1.5; sapphire later): 28.6 x 31.8, on the frame's top, under the bezel's 0.5 lip",
+    "mesh": {
+     "src": "projects/assets/v4/crystal.stl?v=26"
+    },
+    "glass": true
+   },
+   {
+    "id": "D6",
+    "name": "Side panels (delrin now; carbon fibre later): the frame's side face between the wheel wells, 0.8 in from the bezel, the back's seam and the wells (their ends arcs round the lugs' pivots), corners R 1.0, 1.0 deep",
+    "mesh": {
+     "src": "projects/assets/v4/panels.stl?v=26"
+    }
+   },
+   {
+    "id": "D7",
+    "name": "Movement envelope (no movement chosen): the room the case leaves, square to the crystal, from 0.35 under it down to the back's 1.2 skin, inside the well (26.6 x 30.0). The tallest movement it takes: \u00d820.0 8.32, \u00d822.0 8.15, \u00d824.0 8.01, \u00d825.6 7.93, \u00d826.0 7.91, \u00d826.4 7.89",
+    "mesh": {
+     "src": "projects/assets/v4/envelope.stl?v=26"
+    },
+    "glass": true
+   },
+   {
+    "id": "D9",
+    "name": "Lug arm, 12 o'clock, 3 side (delrin, 7.0 thick): a bean 20.5 long, a lobe R 4.0 round its shoulder screw (midway up the case) and R 3.5 round the strap pin, its underside R 20, its back R 23.1. It swings in its wheel well: the case stops it at rest going up, and going down when the line through its two holes stands vertical (37.6\u00b0)",
+    "mesh": {
+     "src": "projects/assets/v4/arm12r.stl?v=26"
+    },
+    "hinge": {
+     "pivot": [
+      0.0,
+      25.9422,
+      8.7276
+     ],
+     "axis": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "min": -20.0,
+     "max": 60.0,
+     "with": [
+      "D10",
+      "D11"
+     ],
+     "label": "Swing, 12 (down +)"
+    }
+   },
+   {
+    "id": "D10",
+    "name": "Lug arm, 12 o'clock, 9 side (the mirror)",
+    "mesh": {
+     "src": "projects/assets/v4/arm12l.stl?v=26"
+    }
+   },
+   {
+    "id": "D11",
+    "name": "Screw pin, 12 o'clock: 39.3 long (a screw pin as the eBay one, in a longer size, or a \u00d81.1 tube cut to length with its two screws), through the strap's 25 mm end: the only thing joining the two arms",
+    "mesh": {
+     "src": "projects/assets/v4/pin12.stl?v=26"
+    }
+   },
+   {
+    "id": "D12",
+    "name": "Lug arm, 6 o'clock, 3 side: the 12 one's twin, on its own axis; at rest the line through its holes 47.8\u00b0 below level, so it swings 42.2\u00b0 down to vertical",
+    "mesh": {
+     "src": "projects/assets/v4/arm6r.stl?v=26"
+    },
+    "hinge": {
+     "pivot": [
+      0.0,
+      -21.6021,
+      8.4962
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "min": -20.0,
+     "max": 60.0,
+     "with": [
+      "D13",
+      "D14"
+     ],
+     "label": "Swing, 6 (down +)"
+    }
+   },
+   {
+    "id": "D13",
+    "name": "Lug arm, 6 o'clock, 9 side (the mirror)",
+    "mesh": {
+     "src": "projects/assets/v4/arm6l.stl?v=26"
+    }
+   },
+   {
+    "id": "D14",
+    "name": "Screw pin, 6 o'clock (the same)",
+    "mesh": {
+     "src": "projects/assets/v4/pin6.stl?v=26"
+    }
+   },
+   {
+    "id": "D15",
+    "name": "Screws: four M1.6 shoulder screws for the lugs (McMaster 90270A216: \u00d82 x 3 shoulder; the head sunk 5.05 into the arm, 3.2 of thread in the case) and four M1.6 countersunk from the back, up into the head",
+    "mesh": {
+     "src": "projects/assets/v4/screws.stl?v=26"
+    }
+   },
+   {
+    "id": "D16",
+    "name": "Bezel screws, 9 side (red jewel heads): M1.6, one square to the 12 slope, one in the 6 end's top, through the bezel into the frame, 6.5 off the centre line",
+    "mesh": {
+     "src": "projects/assets/v4/jewels_red.stl?v=26"
+    }
+   },
+   {
+    "id": "D17",
+    "name": "Bezel screws, 3 side (blue jewel heads)",
+    "mesh": {
+     "src": "projects/assets/v4/jewels_blue.stl?v=26"
+    }
+   }
+  ],
+  "fits": {}
+ },
+ "project": {
+  "format": "bspk-studio-project",
+  "id": "v4",
+  "name": "v4 \u00b7 the wedge",
+  "title": "v4.17: the wedge (its movement to be chosen)",
+  "blurb": "The wedge (v4.17, swept clean): a case for a movement still to be chosen, its dial turned 13.4\u00b0 toward the wearer, its underside arched over the wrist (R 121 / R 30); a nose at 6 between the lugs; swivel bean lugs 7.0 thick in wheel wells that stop them at rest and at vertical; 35 wide, the back flush. Built with Adam from his renders, traces and pins (P1-P18) on 2026-11-29; the steps are in VISION.md.",
+  "source": [
+   "Claude, 2026-11-29, from Adam's four renders and brief (wedge, arched back, swivel lugs on a screw pin, strap 24, crown at 3)"
+  ],
+  "plate": {
+   "name": "Bench",
+   "z": -7.0,
+   "role": "Just a floor under the watch."
+  },
+  "groups": {
+   "drawn": "The case, lugs and movement"
+  },
+  "focus": [
+   {
+    "id": "case",
+    "label": "The case: back, frame, bezel, crystal, panels, screws",
+    "parts": [
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D6",
+     "D15",
+     "D16",
+     "D17"
+    ]
+   },
+   {
+    "id": "lugs",
+    "label": "The lugs: four arms and two screw pins",
+    "parts": [
+     "D9",
+     "D10",
+     "D11",
+     "D12",
+     "D13",
+     "D14",
+     "D15"
+    ]
+   },
+   {
+    "id": "movement",
+    "label": "The movement's room: the back, the frame and the envelope",
+    "parts": [
+     "D1",
+     "D2",
+     "D7"
+    ]
+   }
+  ],
+  "arbors": [],
+  "hands": [],
+  "stages": {},
+  "targets": [],
+  "rate": null,
+  "rules": {},
+  "shop": {
+   "machine": "Makera Carvera Air, 4th axis",
+   "cutter": 0.5,
+   "note": "black delrin first; brass later"
+  },
+  "defaults": {
+   "movementD": 70,
+   "minGap": 0.3,
+   "zMax": 26,
+   "view": {
+    "height": 34,
+    "mid": 10.0
+   },
+   "stages": {},
+   "pos": {},
+   "fits": {}
+  },
+  "startHidden": [],
+  "meshChecks": [
+   {
+    "text": "Parts against each other: no overlap",
+    "bad": false
+   },
+   {
+    "text": "Lugs at rest against the case: clear",
+    "bad": false
+   },
+   {
+    "text": "Lugs swing (with the pin and the strap's loop) in their wheel wells: 12 down 37.6\u00b0 up 0.5\u00b0, 6 down 42.2\u00b0 up 0.0\u00b0. The case stops them: at rest going up; going down when the line through their two holes stands vertical (37.6\u00b0 and 42.2\u00b0 by design)"
+   },
+   {
+    "text": "Screws against the movement's room and the crystal: clear",
+    "bad": false
+   },
+   {
+    "text": "Wheel wells: 0.9 of wall to the movement's room at 6, 9.3 at 12; the panels 0.8 clear of them; the strap loops clear of the case"
+   },
+   {
+    "text": "MOVEMENT ENVELOPE (none chosen): the tallest movement, dial to back with its hands, that fits square to the crystal 0.35 under it, the back's 1.2 skin under it: \u00d820.0: 8.32, \u00d822.0: 8.15, \u00d824.0: 8.01, \u00d825.6: 7.93, \u00d826.0: 7.91, \u00d826.4: 7.89. Widening the well (the walls behind the panels from 2.2 to 1.6) takes \u00d827.4 at 7.86 (an NH35 class movement)"
+   },
+   {
+    "text": "Size: 35.0 wide, 58.4 long with the nose, 22.65 at the peak; 71.2 lug to lug, 39.3 over the arms, 25.3 between them (a 24 mm strap)"
+   }
+  ],
+  "meshChecksBy": "tools/v4/model.py"
+ }
+}

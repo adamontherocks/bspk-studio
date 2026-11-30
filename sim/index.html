@@ -189,6 +189,10 @@ textarea.txt{min-height:56px;resize:vertical;line-height:1.45}
 .grid-btn{top:128px;border-color:rgba(150,170,190,.45)}
 .grid-btn::before{border-radius:1px;background:none;box-shadow:none;outline:1px solid #8ba0b4;background-image:linear-gradient(#8ba0b4,#8ba0b4),linear-gradient(#8ba0b4,#8ba0b4);background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
 .grid-btn.off{opacity:.6}
+.notes-btn{top:168px;border-color:rgba(240,180,76,.4)}
+.notes-btn::before{border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:8px;height:8px}
+.notes-btn.off{opacity:.6}
+.notes-btn.off::before{background:none}
 .mark-btn .mk-n{font:600 10px/1 var(--mono);padding:2px 5px;border-radius:999px;background:var(--pin);color:#0d1319}
 .mark-btn.on .mk-n{background:#0d1319;color:var(--pin)}
 .mark-note{position:absolute;left:0;top:0;width:280px;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;background:rgba(15,22,29,.97);border:1px solid rgba(240,180,76,.6);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.5);will-change:transform}
@@ -244,6 +248,7 @@ dialog.textdlg textarea{width:100%;height:52vh;font:12px/1.45 var(--mono);backgr
     <button class="mark-btn" id="markBtn" title="Markup: click a part to pin a note, or press and drag on a part to circle an area. M toggles it.">Markup <kbd>M</kbd></button>
     <button class="mark-btn trace-btn" id="traceBtn" title="Trace: click the corners of an area on any surface (sloped faces too), then close it and say what it's for. T toggles it.">Trace <kbd>T</kbd></button>
     <button class="mark-btn grid-btn" id="gridBtn" title="Show or hide the grid under the parts. G toggles it (remembered in this browser).">Grid on <kbd>G</kbd></button>
+    <button class="mark-btn notes-btn" id="notesBtn" title="Show or hide the notes and traces drawn on the model, so there's room to draw a new one. Off: only the note you have open shows (the one you're drawing always does). N toggles it (remembered in this browser).">Notes on <kbd>N</kbd></button>
     <div class="mark-note" id="markNote" hidden></div>
     <div class="overlay top">mm · Z up, dial side on top · <span id="gridLabel"></span></div>
     <div class="clock"><div class="t" id="dial">12:00:00</div><div class="s"><span class="beat" id="beat"></span><span id="beatTxt"></span></div></div>
@@ -1466,17 +1471,29 @@ function edgeAtDepth(C, tau) {
 // that axis through the pivot, so a stem can run at any angle, tilted out of the plate or across it.
 // d.twist = degrees, d.twistAt = [u, v]: the outline turns steadily about that point as it is pushed out, so a part becomes a
 // helical sweep: a worm's thread (its outline is the worm's cross-section; one turn of twist per lead), a helical gear, a drill.
+// d.move = [x, y, z] (a solid from CAD only, 2026-11-29, Adam: "when i select the lugs and attempt to move them in xyz, they dont move"):
+// the part moved whole from where its generator built it, each part alone. A hinged one swings about its own pivot, moved with it.
+function okMove(m) { return Array.isArray(m) && m.length === 3 && m.every(v => typeof v === 'number' && isFinite(v)) && m.some(v => v !== 0); }
 function applyPlace(part, d) {
-  const pl = d.place;
-  if (!pl) {
+  const pl = d.place, mv = d.mesh && okMove(d.move) ? d.move : null;
+  if (!pl && !mv) {
     if (part.place) { world.add(part.root); world.remove(part.place); part.place = null; }
     return;
   }
   if (!part.place) { part.place = new THREE.Group(); part.place.matrixAutoUpdate = false; world.add(part.place); part.place.add(part.root); }
-  const a = new THREE.Vector3(...pl.axis).normalize(), P = new THREE.Vector3(...pl.pivot);
-  part.place.matrix.makeTranslation(P.x, P.y, P.z).multiply(new THREE.Matrix4().makeRotationAxis(a, pl.deg * Math.PI / 180))
-    .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
+  const M = mv ? new THREE.Matrix4().makeTranslation(mv[0], mv[1], mv[2]) : new THREE.Matrix4();
+  if (pl) {
+    const a = new THREE.Vector3(...pl.axis).normalize(), P = new THREE.Vector3(...pl.pivot);
+    M.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z)).multiply(new THREE.Matrix4().makeRotationAxis(a, pl.deg * Math.PI / 180))
+      .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
+  }
+  part.place.matrix.copy(M);
   part.place.matrixWorldNeedsUpdate = true;
+}
+function setMove(d, i, v) {   // one axis of a mesh part's offset
+  const m = okMove(d.move) ? d.move.slice() : [0, 0, 0];
+  m[i] = +(+v).toFixed(4);
+  if (okMove(m)) d.move = m; else delete d.move;
 }
 function buildTwisted(part, d, k) {
   const ax = k.plane.axis, [f0, f1] = faceOffsets(d, k);
@@ -2571,6 +2588,8 @@ function syncDrawn() {
     const cutKey = (d.cuts || []).map(c => [c, c.axis && S.pos[c.axis], c.kind === 'pocket' && (S.sketches.find(x => x.id === c.sketch) || {}).points]);
     const key = JSON.stringify([k && k.points, k && k.plane, k && k.closed, d.thickness, d.grow, d.back, d.edges, cutKey, d.twist, d.twistAt, d.place, d.mill, d.minWall, d.cutter, d.resolved ? d.resolved.at + '|' + d.resolved.key : '', d.turn, d.worm, d.flutes, d.chamfer, d.mesh && d.mesh.src]);
     if (p.key !== key) { buildDrawn(p, d, k); applyPlace(p, d); p.key = key; rebuilt = true; }
+    const pk = JSON.stringify([d.place, d.mesh ? d.move : null]);
+    if (p.placeKey !== pk) { applyPlace(p, d); p.placeKey = pk; }
     // a clear part (d.glass: a crystal, 2026-11-26): drawn see-through, faintly blue, so what's under it shows
     if (d.glass === true) for (const m of p.mats) { m.userData.baseOpacity = 0.16; m.userData.baseColor = 0xcfe6fa; }
   }
@@ -2848,6 +2867,7 @@ function gizmoTarget() {
   }
   if (p.kind === 'drawn' && p.bbox) {
     const c = p.bbox.getCenter(new THREE.Vector3());
+    if (p.place && drawnOf(selectedId).mesh) c.applyMatrix4(p.place.matrix);
     return { id: selectedId, drawn: selectedId, at: [c.x, c.y, c.z], lift: 0 };
   }
   return null;
@@ -2866,7 +2886,11 @@ gizmo.addEventListener('dragging-changed', e => {
   if (e.value) {
     const t = gizmoTarget();
     if (!t) return;
-    if (t.drawn) {
+    if (t.drawn && drawnOf(t.drawn).mesh) {
+      // A solid from CAD has no outline: it moves whole, by its own offset (d.move).
+      const d = drawnOf(t.drawn);
+      gz = { ...t, mesh: true, start: proxy.position.clone(), orig: { move: okMove(d.move) ? d.move.slice() : [0, 0, 0] }, moved: false };
+    } else if (t.drawn) {
       // A drawn part moves as its outline: along the plane the dots shift, across it the plane itself moves.
       const k = sketchOf(drawnOf(t.drawn));
       const d = drawnOf(t.drawn);
@@ -2881,7 +2905,9 @@ gizmo.addEventListener('dragging-changed', e => {
   if (g.drawn) {
     const dv = proxy.position.clone().sub(g.start);
     if (!g.moved || dv.length() * scale < 0.005) { cancelPending(); return; }
-    commit({ text: `Moved ${nameOf(g.drawn)} by X ${f2(dv.x * scale)}, Y ${f2(dv.y * scale)}, Z ${f2(dv.z * scale)} mm`, adapt: false });
+    const mvNow = g.mesh ? (okMove(drawnOf(g.drawn).move) ? drawnOf(g.drawn).move : [0, 0, 0]) : null;
+    commit({ text: `Moved ${nameOf(g.drawn)} by X ${f2(dv.x * scale)}, Y ${f2(dv.y * scale)}, Z ${f2(dv.z * scale)} mm` +
+      (mvNow ? ` (now X ${f2(mvNow[0] * scale)}, Y ${f2(mvNow[1] * scale)}, Z ${f2(mvNow[2] * scale)} mm from where it was built)` : ''), adapt: false });
     return;
   }
   // Anything under 0.005 mm shows as no change, so it isn't a move: drop it rather than log "from 0.00 to 0.00".
@@ -2909,6 +2935,13 @@ gizmo.addEventListener('objectChange', () => {
       return;
     }
     gz.live = true;
+  }
+  if (gz.drawn && gz.mesh) {
+    const d = drawnOf(gz.drawn), dv = proxy.position.clone().sub(gz.start);
+    [dv.x, dv.y, dv.z].forEach((v, i) => setMove(d, i, gz.orig.move[i] + v));
+    gz.moved = true;
+    requestSolve();
+    return;
   }
   if (gz.drawn) {
     const k = sketchOf(drawnOf(gz.drawn)), dv = proxy.position.clone().sub(gz.start);
@@ -2951,7 +2984,7 @@ const dirText = w => (w < 0 ? 'clockwise' : 'counter-clockwise');
 
 function rateLine(id) {
   if (parts[id].kind === 'plate') return `Ø ${f1(S.movementD * scale)} mm · fixed`;
-  if (parts[id].kind === 'drawn' && drawnOf(id).mesh) return `solid from CAD${drawnOf(id).hinge ? ' · hinged' : ''} · checked by its generator`;
+  if (parts[id].kind === 'drawn' && drawnOf(id).mesh) { const m = drawnOf(id).move; return `solid from CAD${drawnOf(id).hinge ? ' · hinged' : ''}` + (okMove(m) ? ` · moved X ${f2(m[0] * scale)}, Y ${f2(m[1] * scale)}, Z ${f2(m[2] * scale)} mm` : ' · checked by its generator'); }
   if (parts[id].kind === 'drawn') { const d = drawnOf(id); return `${f2(d.thickness * scale)} mm thick` + (window.Mech && PROJECT.mechanisms ? (Mech.checksDrawn ? ' · checked' : ' · checks not run since the last edit') : ' · not checked for clashes'); }
   const w = D.omega[arborOf(id)];
   if (!w) return 'doesn’t turn: nothing drives it';
@@ -3115,6 +3148,7 @@ window.addEventListener('keydown', e => {
   if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 't' && tool !== 'sketch') setTool(tool === 'trace' ? 'select' : 'trace');
   if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'm' && tool !== 'sketch') setTool(tool === 'pin' ? 'select' : 'pin');
   if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'g' && tool !== 'sketch') setGrid(!gridOn);
+  if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'n' && tool !== 'sketch') setNotes(!notesOn);
   if (!typing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
 });
 
@@ -3151,6 +3185,7 @@ document.getElementById('pinTool').addEventListener('click', () => setTool(tool 
 document.getElementById('traceTool').addEventListener('click', () => setTool(tool === 'trace' ? 'select' : 'trace'));
 document.getElementById('traceBtn').addEventListener('click', () => setTool(tool === 'trace' ? 'select' : 'trace'));
 document.getElementById('gridBtn').addEventListener('click', () => setGrid(!gridOn));
+document.getElementById('notesBtn').addEventListener('click', () => setNotes(!notesOn));
 const markBtn = document.getElementById('markBtn');
 markBtn.addEventListener('click', () => setTool(tool === 'pin' ? 'select' : 'pin'));
 
@@ -3247,7 +3282,22 @@ function pinWorld(pin) {
   return p.root.localToWorld(new THREE.Vector3(...pin.at));
 }
 // Marks show only while Markup is on, so the normal view stays clean; a note opened from the list shows its own mark.
-const markShown = pin => parts[pin.part] && (pin.id === noteFor || ((tool === 'pin' || tool === 'trace') && (showResolved || stateOf(pin) !== 'resolved')));
+// Notes off (N): none of them show, even in Markup or Trace, except the note that's open; the trace being drawn always shows.
+const NOTES_KEY = 'bspk-studio.notes';
+let notesOn = true;
+try { notesOn = localStorage.getItem(NOTES_KEY) !== '0'; } catch (e) { /* storage blocked: on */ }
+const markShown = pin => parts[pin.part] && (pin.id === noteFor || (notesOn && (tool === 'pin' || tool === 'trace') && (showResolved || stateOf(pin) !== 'resolved')));
+function notesLabel() {
+  const b = document.getElementById('notesBtn'); if (!b) return;
+  const n = S.pins.filter(p => showResolved || stateOf(p) !== 'resolved').length;
+  b.classList.toggle('off', !notesOn);
+  b.innerHTML = `Notes ${notesOn ? 'on' : 'off'}${!notesOn && n ? ` <span class="mk-n">${n} hidden</span>` : ''} <kbd>N</kbd>`;
+}
+function setNotes(on) {
+  notesOn = !!on;
+  try { localStorage.setItem(NOTES_KEY, notesOn ? '1' : '0'); } catch (e) { /* not remembered */ }
+  syncPins(); notesLabel();
+}
 const markKind = pin => (pin.trace ? `trace, ${pin.trace.length} corners` : pin.r ? 'area' : 'spot');
 function markBtnLabel() {                             // the button says how many notes are live, so hidden marks aren't forgotten
   const live = S.pins.filter(p => stateOf(p) !== 'resolved').length;
@@ -3548,6 +3598,7 @@ function renderPins() {
   const n = { open: 0, answered: 0, resolved: 0 };
   for (const p of S.pins) n[stateOf(p)]++;
   if (typeof markBtn !== 'undefined') markBtnLabel();
+  notesLabel();
   document.getElementById('markCount').textContent = S.pins.length
     ? `${n.open} waiting on Claude · ${n.answered} answered · ${n.resolved} resolved`
     : 'No notes yet. Turn on Markup (M), click a part to pin a note, or press and drag on a part to circle an area.';
@@ -4020,9 +4071,20 @@ function renderSelected() {
     const info = document.createElement('dl');
     info.innerHTML = row('Shape', 'a solid from CAD') + row('File', esc(d.mesh.src.split('?')[0]))
       + row('Size', sz ? `${f2(sz.x * sc)} × ${f2(sz.y * sc)} × ${f2(sz.z * sc)} mm` : (MESH_CACHE[d.mesh.src] && MESH_CACHE[d.mesh.src].failed ? 'didn\u2019t load' : 'loading\u2026'))
-      + row('Clashes', 'checked by its generator');
+      + row('Clashes', okMove(d.move) ? 'checked by its generator where it was built (moved since)' : 'checked by its generator');
     el.appendChild(info);
-    el.appendChild(para('pin', 'Curved surfaces the sketch tools can\u2019t draw yet. It has no dots: change it by conversation, and its script rebuilds it.'));
+    el.appendChild(para('pin', 'Curved surfaces the sketch tools can\u2019t draw yet. It has no dots: change it by conversation, and its script rebuilds it. Its arrows (or the boxes below) move it whole, on its own.'));
+    el.appendChild(subHead('Position · moved from where it was built'));
+    const mv = okMove(d.move) ? d.move : [0, 0, 0];
+    ['X', 'Y', 'Z'].forEach((L, i) => el.appendChild(control({ label: L, unit: 'mm', min: -20 * sc, max: 20 * sc, step: 0.05, value: +(mv[i] * sc).toFixed(3),
+      onInput: v => { beginEdit(); setMove(d, i, v / sc); requestSolve(); },
+      onCommit: (v0, v1) => commit({ key: `mv:${p.id}:${L}`, from: v0, to: v1, adapt: false, make: (x, y) => `${nameOf(p.id)} moved along ${L}: ${f2(x)} → ${f2(y)} mm from where it was built` }) })));
+    if (okMove(d.move)) {
+      const r = document.createElement('div'), b = document.createElement('button');
+      r.className = 'row'; b.textContent = 'Back to where it was built';
+      b.addEventListener('click', () => { cancelPending(); const x = drawnOf(p.id); if (x) delete x.move; commit({ text: `${nameOf(p.id)} back to where it was built`, adapt: false }); });
+      r.appendChild(b); el.appendChild(r);
+    }
     if (d.hinge) {
       el.appendChild(subHead('Hinge'));
       el.appendChild(control({ label: d.hinge.label || 'Swing (down +)', unit: '°', min: d.hinge.min, max: d.hinge.max, step: 0.5, value: d.place ? d.place.deg : 0,
@@ -4700,6 +4762,7 @@ function normalizeState(st) {
       if (okMesh(d.mesh)) return { id: String(d.id), name: typeof d.name === 'string' && d.name ? d.name : String(d.id), mesh: { src: d.mesh.src }, thickness: 1,
         ...(d.glass === true ? { glass: true } : {}),
         ...(okPlace(d.place) && num(d.place.deg) ? { place: { pivot: d.place.pivot.slice(), axis: d.place.axis.slice(), deg: d.place.deg } } : {}),
+        ...(okMove(d.move) ? { move: d.move.slice() } : {}),
         ...(okPlace(d.hinge) && num(d.hinge.min) && num(d.hinge.max) ? { hinge: { pivot: d.hinge.pivot.slice(), axis: d.hinge.axis.slice(), min: d.hinge.min, max: d.hinge.max,
             with: (Array.isArray(d.hinge.with) ? d.hinge.with : []).filter(x => /^D\d+$/.test(String(x))).map(String),
             ...(typeof d.hinge.label === 'string' && d.hinge.label ? { label: d.hinge.label.slice(0, 40) } : {}) } } : {}) };   // (a label: the v3.3 rotary's 'Rotary (A)')
@@ -4965,6 +5028,7 @@ const BUILT_IN = [
   { id: 'v3-3', name: 'v3.3 · the pill (a true pill case round a cushion movement)', file: 'projects/v3-3.json' },
   { id: 'v3-3-rotary', name: 'v3.3 · the case on the 4th axis (one chucking, no flip)', file: 'projects/v3-3-rotary.json' },
   { id: 'v3-3-rotary-back', name: 'v3.3 · the back on the 4th axis (chucked like the case)', file: 'projects/v3-3-rotary-back.json' },
+  { id: 'v4', name: 'v4 · the wedge (on the wrist; its movement to be chosen)', file: 'projects/v4.json' },
   { id: 'beta2-fits', name: 'Beta 2 · fit coupon (cut this first)', file: 'projects/beta2-fits.json' },
   { id: 'air-size-study', name: 'Air size study', file: 'projects/air-size-study.json' },
   { id: 'hemistitch-slava', name: 'Hemistitch + Slava donor', file: 'projects/hemistitch-slava.json' },
@@ -5056,7 +5120,7 @@ function reportText() {
   L.push('');
   L.push(S.sketches.length ? `Sketches (${S.sketches.length}):` : 'Sketches: none');
   L.push(S.drawn.length ? `Drawn parts (${S.drawn.length}, not checked for clashes yet):` : 'Drawn parts: none');
-  for (const d of S.drawn) { if (d.mesh) { L.push(`  - ${nameOf(d.id)}: a solid from CAD (${d.mesh.src.split('?')[0]})${d.hinge ? `, hinged, swung ${f1(d.place ? d.place.deg : 0)}°` : ''}`); continue; } const k = sketchOf(d); L.push(`  - ${nameOf(d.id)}: ${k ? k.name : 'missing sketch'} pushed ${f2(d.thickness * s)} mm ${growText(d, k)}${d.back ? ', with its own back outline (a loft)' : ''}${k && !k.closed ? ' (outline open, no body)' : ''}`); }
+  for (const d of S.drawn) { if (d.mesh) { L.push(`  - ${nameOf(d.id)}: a solid from CAD (${d.mesh.src.split('?')[0]})${d.hinge ? `, hinged, swung ${f1(d.place ? d.place.deg : 0)}°` : ''}${okMove(d.move) ? `, moved X ${f2(d.move[0] * s)}, Y ${f2(d.move[1] * s)}, Z ${f2(d.move[2] * s)} mm from where it was built` : ''}`); continue; } const k = sketchOf(d); L.push(`  - ${nameOf(d.id)}: ${k ? k.name : 'missing sketch'} pushed ${f2(d.thickness * s)} mm ${growText(d, k)}${d.back ? ', with its own back outline (a loft)' : ''}${k && !k.closed ? ' (outline open, no body)' : ''}`); }
   L.push('');
   for (const k of S.sketches) L.push(`  - ${k.name}: ${k.points.length} points (${k.points.filter(q => q.smooth).length} smooth), ${k.closed ? 'closed' : 'open'}, on the ${'xyz'.includes(k.plane.axis) ? { x: 'YZ', y: 'XZ', z: 'XY' }[k.plane.axis] : '?'} plane at ${k.plane.axis} = ${f2(k.plane.offset * s)} mm`);
   L.push('');

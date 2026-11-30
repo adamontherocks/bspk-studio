@@ -1323,6 +1323,167 @@ Adam: "v3 is mostly about what can you do with just an image and conversation...
       - The stack rules settle in two rounds, with no cuts at P81.
     - **Sim:** P81, P58 and P76 answered. Backup `scenes/autosave-before-ne-redesign-20261129-083839.json`.
 
+### v4 · the wedge (started 2026-11-29)
+
+A case for Adam's GFL-2826 "faux centre tourbillon", a bought movement with its own hands and no dial. He gave four AI renders of his concept and asked Claude to lead the geometry and parts while he pins: "v4 is a good example of all the things we have worked towards in the sim and a great test of our partnership".
+
+- **His brief:**
+  - "this case is wedge shaped... a bit deep at its epicenter to host the... movement. it has a arched case back for comfort... the wedge... positions the viewing angle of the dial face to be more aligned with the viewers line of site. the ulna side of the wrist is smaller than the radius."
+  - "wedge is thin at 6 and thicker at 12 and then angles back down off the back of the case."
+  - Swivel lugs with no crossbar: each pair is joined only by a solid screw bar through the strap.
+  - Strap 24 mm; crown at 3. The knob in the renders sits on the 9 side and is ignored.
+  - "this is about case design, and making a seat for a pre existing movement."
+- **First pass** (`tools/v4/`: `params.py`, `model.py` in CadQuery, `project.py`; sim project `v4`). Built wheels-first from the start.
+  - **Frame:** one piece, the wedge, 33 x 44 at 6°. Its ends are solid, where the lugs' shoulder screws thread in and the back's four screws come up.
+  - **Bezel:** the crystal's frame plus two knurled end caps. The slopes fall at 50° off both ends, all the way to the back at 12. Its four screws, square to the slopes, are the render's red (9) and blue (3) jewels, so the jewels hold the crystal.
+  - **Crystal:** 1.5 acrylic.
+  - **Dial collar:** a flange on the movement's rim and a wall up to the crystal. The movement loads from the front, and the crystal holds it down through the collar.
+  - **Back pod:** arched R 55 around the 3-9 axis, so the 4th axis turns it. The arch's low point is 5.8 toward 6, so the movement's flat back clears it evenly: measured at least 1.42 along the centre, 1.2 at the rim. The crown runs through its wall at 3.
+  - **Lugs:** four arms on McMaster 90270A216 shoulder screws (v3.3's hinge screw). Each bows out and down, and steps in past the case's end to the strap's edge. Each pair is joined by the eBay screw pin (item 147295604740) in the 30 mm size.
+  - **Side panels:** trapezoids in the flanks, delrin now, carbon fibre later.
+- **Checked:**
+  - nothing overlaps;
+  - the movement, crown and screws are clear;
+  - the lugs swing 55° (12) and 40° (6) toward the wrist, stopping on the pod's ends;
+  - 56.2 lug to lug, 39.3 over the arms, 17.2 thick at the centre (19.0 at the 12 edge, 15.4 at the 6).
+- **Fixed on the way:**
+  - the collar and pod overlapped, because the well wasn't cut in the pod;
+  - the back screws at 6 clipped the collar, since the wedge shifts the well toward 6;
+  - the arms' inward step caught the frame's end at 17° of swing;
+  - reusing the frame's cavity cut a hole through the back.
+- **Waiting on Adam:**
+  - the movement's real numbers: base height, stem height, cage, bridge and hand heights, and how it is held. All are placeholders now.
+  - his pins.
+- **v4.1: the profile redrawn from Adam's traces** (same day). Adam: "thats parts on the table... but the profile is pretty far off". Then, after Claude traced the render: "your scratches still dont seem to trace the profile. i traced some stuff on the sim".
+  - **His four traces** (saved as `scenes/v4-adam-traces-P1-P4.json`): P1 "side", P2/P3 "lug", P4 "maybe a larger profile if necessary". He drew them from a low side camera much like the render's. Projected back to his camera, they read directly.
+  - **What Claude had misread:** the back arches UP over the wrist ("arched case back for comfort around the wrist"). v4.0 had copied the render's convex pod. The head's lower edge arches with it, the lugs are quarter rings that carry the arch on down around the wrist, and the head is taller.
+  - **P4 is the size the movement needs.** Its flat back must sit above the top of the arch, which puts the top over the movement at 19.7.
+  - **Built:**
+    - the underside arch R 87.7 (apex 3.66) and the head's lower edge R 78.1 (apex 7.63), both fitted to his points;
+    - the dial at 12°, a peak of 23.15, a 28° slope off 12, upright ends at 6 (15.5) and 12; the head 52.5 long and 33 wide;
+    - the back as a curved band between the two arches;
+    - the crown out through the head's flank and the 3 side's panel;
+    - flat quarter-ring arms from pivots at the head's lower corners, so the strap meets them 33 wide. The pins are about 39 long: a longer screw pin, or a tube cut to length with the same screws.
+  - **Checked:**
+    - nothing overlaps;
+    - the back is 1.2 under the movement (measured);
+    - 65.2 lug to lug, 16.3 thick over the movement;
+    - the lugs swing past 90° without touching the case, so the wrist and strap set the angle.
+  - **Compared in his own camera view:** the head follows P4, the arches follow P1's and P4's bottoms, and the arms sit on P2/P3.
+  - **Sim:** P1–P4 answered. Backup `scenes/autosave-before-v41-20261129-122004.json`.
+- **v4.2: Adam's proportions** (traces P5–P10, `scenes/v4-adam-traces-P5-P10.json`). Adam: "damn this is much better. certainly the right starting point... these adjustments are about proportions... ignore the movement for now and we will see where the design creates conflict."
+  - **P10, the case profile:**
+    - the top falls 17° (was 12°) from the peak (13.2, 22.65) to a lower 6 end at 11.87, so the crystal turns more toward the wearer;
+    - the slope off 12 stays at 29°, to 13.45 at the 12 end;
+    - the underside is two arcs meeting level at (7.5, 5.15): R 86 toward 6 and R 45 toward 12. The wrist falls away faster on the ulna side. The fit is within 0.43 mm rms of his points;
+    - the head's lower edge uses the same arcs, 3.0 in (concentric).
+  - **P6, P7:** the bottom corners are R 2.5, tangent to the end and the underside. They are cut as one circle from the back and the head, since at 12 the back is shallower than the radius.
+  - **P5:** the 6 pivot moved out to 2.0 from the end face, which leaves 2 mm of case around the shoulder screw.
+  - **P8, P9: crescent lugs.**
+    - Each top edge is one arc, R 14 (his fits were 14.8 and 13.5), meeting the case's end face 2.8 under the top at both ends. That is "material above the front and back lugs... similar".
+    - Each bottom edge is the underside's arc carried on, then a tighter wrist arc past the end, tangent to it: R 6.2 at 6, R 13.8 at 12.
+    - The inner end is a circle around the pivot (R 6), the tip a circle around the strap pin (R 2.2).
+    - 69.8 lug to lug.
+  - **The movement clash, as Adam expected and set aside:** under the lower, steeper crystal, the movement's back would sit 2.69 below the underside (it needs 1.2 above): 478 mm³ inside the back. The collar dips 45 mm³ into the back with it, and the stem sits on the seam. The back keeps a 1.2 skin, so the clash shows as an overlap, not a hole.
+  - **Fixed on the way:** a corner radius larger than the 12 end of the back turned the back's solid inside out, and the overlap check then reported nonsense. Solids are now checked for valid, positive volume.
+  - **Compared with his traces from his camera:** the profile lands on P10, the corners on P6/P7 and the lugs on P8/P9; the 12 tip is about 1 mm short.
+  - **Sim:** P5–P10 answered. Backup `scenes/autosave-before-v42-20261129-125914.json`.
+- **The movement removed** (same day). Adam: "lets delete this movement from the project. its just too tall. i will pick another. we can continue wth the case and let the available measuremnts deciede the movments available envelope."
+  - Removed: the GFL-2826 and the parts that were its own, the dial collar (it sat on its rim) and the crown (it sat at its stem). Both come back sized to the next movement.
+  - The dial frame now starts at the crystal's underside, so the case no longer depends on a movement.
+  - **The envelope** (`params.envelope`, the glass block D7 in the sim): a movement's dial sits square to the crystal, 0.35 under it, with the back's 1.2 skin under it, inside the well. Tallest movement, dial to back with its hands:
+
+    | Diameter | Ø20 | Ø22 | Ø24 | Ø25.6 | Ø26 | Ø26.4 (the well's width) |
+    |---|---|---|---|---|---|---|
+    | Height | 8.87 | 8.58 | 8.34 | 8.17 | 8.14 | 8.10 |
+
+    The deepest room sits about 2 toward 12 of the crystal's centre, because the back's arch peaks on that side.
+  - Thinning the walls behind the side panels from 2.2 to 1.6 takes Ø27.4 at about 8.0, the NH35 family's diameter. At 1.0 the well takes Ø28.8 at 7.9.
+  - Backup `scenes/autosave-before-v42-nomovement-20261129-130558.json`.
+- **The wrist itself** (same day; data in `tools/v4/anatomy/`). Adam: "a standard mans wrist has a circumference of 7.5 inches... the radius bone side is larger than the ulna side creating a kind of egg shaped wrist profile... this watch concept really corrects what the anatomy doesnt offer."
+  - **Sources:**
+    - Kamolz et al. 2004, healthy wrists: 5.6 wide x 3.8 deep at the crease, a ratio of 0.68;
+    - ANSUR II: the mean man's wrist girth is 17.6 cm;
+    - CDC: men's wrist breadth is 5.9 cm;
+    - Gray's Anatomy Fig. 421, a section across the ends of the radius and ulna, traced from its pixels.
+  - **At 7.5 in** (0.68 deep):
+    - the back of the wrist peaks 4–5 mm toward the ulna;
+    - over the case's span it falls as R 69 toward the radius (6) and R 45 toward the ulna (12): Adam's eye-drawn P10 was R 86 and R 45;
+    - it turns down around the edges as R 19 (radial) and R 17 (ulnar);
+    - 26 mm out from the peak the ulnar side is 9.2 down and the radial side 3.8: the drop-off the wedge corrects.
+  - Gray's drawing is rounder than real wrists. Measured widths and girths imply a squarer section, about 63.9 x 43.3 with R 14 corners at 7.5 in.
+  - **v4.2 on that wrist:** its ulnar half follows the skin, and its radial half floats up to about 2.5 off it.
+  - **Proposed (v4.3), first draft:**
+    - the underside on the wrist's arcs (R 69 / R 45);
+    - bean lugs: a big circle at the case pivot (R 4), a slightly smaller one at the strap pin (R 3), the inner edge concentric with the wrist's edge (+1.2), and the outer edge tangent to both.
+  - **Six sections** (Adam's five carpal sections plus Gray 421; "several of the images are upside down of each other").
+    - All are oriented alike and scaled to 7.5 in. The carpal-tunnel graphic is drawn in perspective and used for asymmetry only. The histology section was first read mirrored and then corrected by its thenar block.
+    - **All agree:** the peak sits toward the ulna (carpal median 4.6, watch level 5.7), the ulnar side falls faster, and the radial side is flatter and reaches further.
+    - **Measured:**
+      - back of the wrist: R 49–53 radial and R 36–39 ulnar (carpal), R 76 / R 44 (watch level);
+      - shoulders, where the lugs wrap: R 26 / R 25 (carpal), R 19 / R 18 (watch level). They are alike on both sides, so the lugs can be one shape, mirrored.
+    - **Design wrist:** the back R 75 / R 44, shoulders R 20.
+    - **Proposed beans:**
+      - identical, mirrored; R 3.5 at the case and R 2.8 at the strap;
+      - the inner edge concentric with the shoulder (R 21.2, 1.2 off the skin), the outer edge R 37.2, a 48° span;
+      - the pivots move 1.6 (6) and 0.3 (12) from v4.2's.
+    - Data and scripts are in `tools/v4/anatomy/`.
+- **v4.3: the case on the wrist** (same day). Adam: "what we really need is a general curve for the arch back case shape and getting continuity to the lugs from the case and onto the wrist. also using the 7.5\" wrist to give us a m-l measurement to make sure the case is sized appropriately"; on the go, "yeah, lets start there".
+  - **The underside is the design wrist:** shoulder R 20, back R 75 (6), back R 44 (12), shoulder R 20, all tangent, one curve. The case touches it all along; the back's top is the same curve 3.0 up (truly concentric now; v4.2's seam arcs were tighter, not concentric).
+  - **The head's ends** sit where the wrist has fallen 6.4 below its peak, level with each other (`D_END`). v4.2's traced ends were already at 6.5 and 6.3 on it: Adam's 51.85 head turned out to be sized to the wrist. Its ends now wrap the start of the shoulders, so the end faces are taller: 13.17 at 6 (was 11.96) and 14.62 at 12 (was 14.21).
+  - **Beans** (`R1`, `R2`, `PIV_IN`, `TIP_IN`, `BAND` in `params.py`): a lobe R 5 round the pivot (concentric, so it never moves against the case as the lug swings) and R 4 round the strap pin, both resting on the curve, so the bean's underside is the curve carried on round the shoulder; its back one arc round both lobes, `BAND` (2.2) under the case's top at each end face (Adam's "material above the front and back lugs... similar"). The backs come out R 19.6 (6, about the shoulder's own) and R 11.2 (12, fuller to meet the taller 12 end).
+  - **Sizing against the wrist (M-L 69.0 on the design wrist):** the pins sit where each tip comes to 1.0 inside the wrist's widest point, so seen from above nothing hangs past it. Lug to lug 67.0 (v4.2 was 69.8, its 12 tip 1.6 past the wrist). The head nearly fills the back of the wrist, which leaves the lugs about 9 mm of shoulder a side.
+  - **Moved for room:** the pivots to 5.0 in from the ends (their screws' threads reach x 12.2); the bezel's jewel screws from x 14.6 to 10.5, clear of them (new check: walls under 0.6 round the shoulder screws: none).
+  - **Movement room grew:** Ø26 8.41 (was 8.14); Ø27.4 at about 8.35 if the well widens to 27.8.
+  - **The finding to pin:** on three of the five sections the case rests on its middle; on Netter's and Gray's (fuller on the radial side) it rocks on its 6 end with 3.6 and 2.1 under the peak. The radial side varies most between wrists. Edge relief toward 6 (a flatter 6 side than the design wrist) would make it rest on its middle on all of them; that is Adam's call.
+  - **Sim:** v4.3 loaded with P1–P10 kept. Backup `scenes/autosave-before-v43-20261129-141513.json`. Drawing: v4.3 dimensioned, v4.2 dashed behind it.
+- **v4.4 to v4.16: the wedge shaped in scratch, then brought over** (same day, 2026-11-29; built on Claude's scratch copy, localhost:8770, until Adam had the profile right).
+  Adam: "lets stay in scratch until i have the profile right", then "the proprtions of the rest is looking good. lets rebuild it in the sim".
+  - **Profile:** these came from Adam's pins P11–P18, each made exact and drawn back beside his trace before it was built.
+    - v4.4 / P11: the 6 side flatter.
+    - v4.6 / P13: the 6 end 3.7 longer.
+    - v4.7 / P14: a new underside (R 121 / R 30, Gray's watch-level shape), with R 2.0 top corners.
+    - v4.15 / P16–P17: a nose between the 6 lugs, angled back at its corners, its front leaning in 11.8°.
+    - v4.15 / P18: the glass 2 mm toward 6.
+  - **Lugs:** the moves came from Adam dragging the lugs in the sim and from his words.
+    - Pivots midway up the case, 4.0 in from each end.
+    - The 6 and 12 lugs are twins: 20.5 long, lobes R 4.0 / 3.5, underside R 20, back R 23.1.
+    - The arms are 7.0 thick (the extra 4.0 toward the middle), so the band between them is 25.3, which suits a 24 mm strap.
+  - **Wheel wells:** the arms swing in wheel wells cut into the case, which make the stops:
+    - none upward at rest;
+    - downward, "that line cant pass vertical": the line through each lug's two holes stops vertical (6: 42.2°, 12: 37.6°);
+    - rims rounded R 1.5 / 1.25 low and R 0.5 high.
+  - **Case:** 35 wide with the back flush ("all walls congruent"); 58.4 long with the nose; 22.65 at the peak.
+    - The head and back are one body, split at the seam, so every round runs across it.
+    - The side panels follow the frame's side face. Their old top had poked up to 3.3 above the 12 slope; that's fixed, and checked now.
+  - **Sim:**
+    - CAD parts now move with the arrows, each part alone (they had silently failed before).
+    - A Notes on/off switch (N) clears the marks for drawing.
+    - Lug-profile work is still open: "i dont know where to go on the lugs final shape".
+  - **Backup:** `scenes/autosave-before-v416-20261129-220120.json` (v4.3, P1–P10).
+- **v4.17: the mess swept** (same day, 2026-11-29). Adam: "there are lots of rough edges, remnants, and other mess that needs resolving", then "Sweep the mess".
+  - **How it was found:** every STEP was scanned for tiny faces, thin faces (under 0.1 wide on average) and edges under 0.05, and each end was looked at in the sim.
+  - **Wheel wells:** the rim rounds had been traced from a raster mask, which left stair-stepped walls and thousands of tiny faces. They are exact tangent fillets now. The 6 well's top rim is gone: that corner lies on the nose's chamfer, and its old round left a spike there.
+  - **Side panels:** the outline had come from the same raster. It is exact now: arcs about the pivots, the seam's curve, and the bezel's line, with R 1.0 corners.
+  - **Bezel:** its 6 cap was still a box keyed to the old 6 end. It stepped across both 6 wells and left a 0.7 sliver each side of the nose.
+    - Toward 6 the seam is now the crystal's plane, turned down 1.0° so that it crosses the nose's front 0.2 under the top round.
+    - On the plane itself it was 0.06 under the round (a sliver). On the round's tangent it left slivers at the nose's corners, and 0.5 down it grazed the wells' top corners.
+    - The 12 cap stays 3.0 under the slope. At 2.0 it grazed the 12 wells' corners.
+    - No seam can clear the 6 wells: the lugs come within 1.8 of the top there, and the crystal's plane is 2.06 down. So the seam crosses the wells' tops at both ends, cleanly.
+  - **Lug arms:** the outline is rounded before the seats are cut, so the 0.5 strap-pin seat keeps its wall. The round had left 0.1 of it.
+  - **The 6 jewel screws:** halfway between the glass and the nose's top round.
+  - **The 6 back screws:** v4.15 moved them to y -24.5, where their seats sat mostly on the nose's bottom round.
+    - They are now at -19.6, on the flat and 2.65 clear of that round.
+    - That leaves 0.76 of wall to the movement's room and 0.76 to the 6 lugs' shoulder-screw taps.
+    - A new check keeps every back-screw seat on the flat.
+  - **After:** no tiny faces, thin faces or short edges on any part, and every check is clean.
+  - **Still open:**
+    - The 12 lug has 0.5° of upward play, from its R 0.5 top rim.
+    - The design wrist still places the lug pins.
+    - The lugs' final shape.
+  - **Backup:** `scenes/autosave-before-v417-20261129-223637.json` (v4.16, P1–P10).
+- **Lesson:** when a render and Adam's own lines disagree, his lines win. A trace he draws in the sim, read back through his camera, beats Claude's reading of an AI render. The render's physics may not even be possible: at the movement's height, it would be about 1.4× too tall.
+
 ### Files
 
 - `sim/index.html` — the editable watch train (the clock beta), plus pins, part records, autosave, scene files, the report, label padlocks and the quick-edit box. ~2,400 lines.
